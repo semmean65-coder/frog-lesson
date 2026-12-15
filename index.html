@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دورات حياة الحيوانات · درس رقمي وفق التدريس الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B2A4A;--paper:#FFFDF6;--grid:#E6EEF8;--low:#1E7B34;--mid:#B45F06;--high:#5B3FA8;--diag:#2457C5;--goal:#E0A800}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,Arial,sans-serif;color:var(--ink);background:var(--paper);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+main{max-width:980px;margin:auto;padding:28px 18px 48px}
+header{text-align:center;margin-bottom:22px}
+.tag{display:inline-block;background:#FFD23F;border:2px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:800;font-size:14px}
+h1{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(34px,6vw,54px);margin:10px 0 4px}
+.sub{font-size:17px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
+.card{display:block;text-decoration:none;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px 16px 14px;
+ box-shadow:5px 5px 0 var(--c,var(--ink));transition:transform .12s}
+.card:hover,.card:focus-visible{transform:translate(-2px,-2px);outline:none}
+.card .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;margin-left:6px}
+.card h2{display:inline;font-size:20px;margin:0}
+.card p{margin:8px 0 0;font-size:15px;line-height:1.6}
+.card .go{display:inline-block;margin-top:10px;font-weight:800;color:var(--c)}
+.paths{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;
+ border:3px dashed var(--ink);border-radius:20px;padding:14px;background:rgba(255,255,255,.6)}
+.paths>b{grid-column:1/-1;font-size:17px}
+footer{margin-top:28px;text-align:center;font-size:14px;line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <span class="tag">العلوم · الصف الثالث · الدرس 2-2</span>
+ <h1>دورات حياة الحيوانات</h1>
+ <p class="sub">درس رقمي وفق نظام التدريس الذكي (ITS): اختبر نفسك، ثم ادخل مسارك، ثم حقّق الهدف مع الضفدع.</p>
+</header>
+
+<section class="steps">
+ <a class="card" style="--c:var(--diag)" href="diagnostic/">
+  <span class="n">1</span><h2>الاختبار التشخيصي</h2>
+  <p>20 سؤالاً من 100 درجة. في النهاية يخبرك بمسارك ويفتحه لك.</p><span class="go">ابدأ الاختبار ←</span></a>
+
+ <div class="paths">
+  <b>2 · مسارك (يحدده الاختبار)</b>
+  <a class="card" style="--c:var(--low)" href="golden-eggs/">
+   <h2>🦜 واحة البيضات الذهبية</h2><p>المسار المنخفض (أقل من 25): لعبة ثلاثية الأبعاد مع الهدهد.</p><span class="go">ادخل ←</span></a>
+  <a class="card" style="--c:var(--mid)" href="reserve-360/">
+   <h2>🦅 محمية الحياة 360°</h2><p>المسار المتوسط (25 إلى 75): جولة 360° مع الصقر.</p><span class="go">ادخل ←</span></a>
+  <a class="card" style="--c:var(--high)" href="breath-lab/">
+   <h2>🔬 مختبر الأنفاس</h2><p>المسار المرتفع (أكثر من 75): مختبر تحت الماء مع الواقع المعزز.</p><span class="go">ادخل ←</span></a>
+ </div>
+
+ <a class="card" style="--c:var(--goal)" href="frog-transform/">
+  <span class="n">3</span><h2>🐸 تحوّل الضفدع</h2>
+  <p>واجهة الهدف: شاهد جسم الضفدع يتغيّر، وضعه على طاولتك بالواقع المعزز.</p><span class="go">افتح ←</span></a>
+
+ <a class="card" style="--c:var(--low)" href="goal-assessment/">
+  <span class="n">4</span><h2>تقييم الهدف</h2>
+  <p>خمسة أسئلة: ماذا تغيّر؟ معيار النجاح 4 من 5.</p><span class="go">ابدأ التقييم ←</span></a>
+
+ <a class="card" style="--c:var(--ink)" href="plan/lesson-plan.pdf">
+  <span class="n">📄</span><h2>خطة الدرس</h2>
+  <p>للمعلم: خطة الحصة (45 دقيقة) على نموذج الكلية.</p><span class="go">افتح الخطة ←</span></a>
+</section>
+
+<footer>
+ سالم علي سالم · 202206899 · نظام فصل · الشعبة 7<br>
+ TCIT419 تكنولوجيا التعليم الإبداعية · كلية محمد جابر الأنصاري للمعلمين · جامعة البحرين
+</footer>
+</main>
+</body>
+</html>

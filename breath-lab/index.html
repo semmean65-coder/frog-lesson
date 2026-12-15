@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر الأنفاس · دفتر الشطّار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2457C5;--yel:#FFD23F;--navy:#1B2A4A;--red:#E5484D;--paper:#FFFDF7;--green:#1F9D63;--teal:#0E7C9B;--purple:#7A4FD8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Tajawal",sans-serif;color:var(--navy);background:#0d5f7e;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.paper{background:var(--paper);background-image:linear-gradient(rgba(36,87,197,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(36,87,197,.07) 1px,transparent 1px);
+  background-size:18px 18px;border:2.5px solid var(--navy);border-right:7px solid var(--red);border-radius:18px;box-shadow:5px 5px 0 var(--navy)}
+.btn{border:2.5px solid var(--navy);background:#fff;border-radius:14px;padding:9px 14px;font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--navy);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.btn.y{background:var(--yel)} .btn.b{background:var(--blue);color:#fff} .btn.p{background:var(--purple);color:#fff}
+.btn:disabled{opacity:.45;pointer-events:none}
+/* HUD */
+#hud{position:fixed;top:12px;left:12px;display:flex;gap:8px;z-index:6;flex-wrap:wrap;max-width:60vw}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(255,253,247,.95);border:2.5px solid var(--navy);border-radius:14px;padding:6px 11px;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--navy)}
+.chip b{font-family:"Lalezar";font-weight:400;font-size:19px;color:var(--purple)}
+#title{position:fixed;top:12px;right:12px;padding:6px 14px 4px;z-index:6}
+#title .brand{display:inline-block;font-family:"Lalezar";background:var(--yel);border:2px solid var(--navy);border-radius:999px;padding:1px 10px 0;font-size:12px;transform:rotate(-2deg)}
+#title h1{font-family:"Lalezar";font-weight:400;margin:1px 0 0;font-size:24px;line-height:1.2;white-space:nowrap}
+/* labels */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.nm{position:absolute;transform:translate(-50%,-100%);font-family:"Lalezar";font-size:15px;color:#fff;background:rgba(27,42,74,.78);border:2px solid rgba(255,255,255,.85);border-radius:999px;padding:1px 10px 0;white-space:nowrap;transition:opacity .25s}
+.nm.done::before{content:"✓ ";color:#7CF0A9}
+.fx{position:absolute;transform:translate(-50%,-50%);font-family:"Lalezar";font-size:20px;color:#fff;text-shadow:0 2px 0 var(--navy),0 0 10px rgba(0,0,0,.4);white-space:nowrap;animation:fx 1.8s ease-out forwards}
+@keyframes fx{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
+/* coach */
+#coach{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;padding:9px 18px 8px;font-weight:800;font-size:16px;display:none;align-items:center;gap:10px;white-space:nowrap}
+#coach.show{display:flex;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-5px)}}
+/* inspect panel */
+#panel{position:fixed;top:84px;right:12px;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 100px);overflow:auto;padding:14px;z-index:7;display:none}
+#panel.show{display:block;animation:slide .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+#panel .hd{display:flex;align-items:center;gap:10px}
+#panel .hd img{width:62px;height:62px;border-radius:12px;background:#E6F6FB;border:2px solid var(--navy)}
+#panel h2{font-family:"Lalezar";font-weight:400;margin:0;font-size:26px;flex:1}
+#pClose{width:38px;height:38px;border-radius:11px;border:2.5px solid var(--navy);background:#fff;font-size:18px}
+.step{margin-top:12px;border-top:2px dotted #cfd9ef;padding-top:10px}
+.step h3{margin:0 0 7px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
+.step h3 i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;font-family:"Lalezar";font-size:15px}
+.step.lock{opacity:.4;pointer-events:none}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts .btn{flex:1 1 30%;padding:8px 6px;font-size:15px}
+.opts .btn.ok{background:#CFF5DF;border-color:var(--green)} .opts .btn.no{background:#FFE1E1;border-color:var(--red);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tools{display:flex;gap:8px}
+.tools .btn{flex:1;padding:8px 4px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tools .btn span{font-size:22px}
+.tools .btn.on{background:var(--yel)}
+.fb{margin-top:8px;padding:8px 10px;border-radius:12px;font-weight:800;font-size:14.5px;line-height:1.6;display:none}
+.fb.show{display:block;animation:pop .3s}
+.fb.g{background:#E4F6EC;border:2px solid var(--green)} .fb.h{background:#FFF7D6;border:2px solid #E0A800} .fb.r{background:#FFE9E9;border:2px solid var(--red)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#air{display:none;margin-top:8px}
+#air.show{display:block}
+#air .bar{height:16px;border-radius:99px;border:2.5px solid var(--navy);background:#fff;overflow:hidden}
+#air .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7CD3F0,#2457C5);transition:width .2s}
+#air .lbl{font-weight:800;font-size:13px;margin-bottom:3px;display:flex;justify-content:space-between}
+#air.low .bar i{background:linear-gradient(90deg,#FF9A9A,#E5484D)}
+.fact{background:#E6F6FB;border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px;line-height:1.7;margin-top:8px;border-right:5px solid var(--teal)}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(6,30,48,.55);display:none;place-items:center;z-index:20;padding:12px}
+.modal.show{display:grid}
+.modal .paper{width:min(560px,96vw);max-height:92vh;overflow:auto;padding:18px 20px;animation:pop .35s}
+.modal h2{font-family:"Lalezar";font-weight:400;margin:0 0 8px;font-size:28px}
+.modal p{font-weight:700;line-height:1.75;margin:6px 0}
+.modal .col{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.modal .col .btn{text-align:right;font-size:16px}
+.puzzle{background:#E6F6FB;border:2px dashed var(--teal);border-radius:14px;padding:10px 12px;font-weight:800;font-size:17px;line-height:1.8}
+table.log{width:100%;border-collapse:separate;border-spacing:0;border:2.5px solid var(--navy);border-radius:12px;overflow:hidden;font-size:14px}
+table.log th{background:var(--navy);color:#fff;font-family:"Lalezar";font-weight:400;padding:6px;text-align:right}
+table.log td{padding:5px 6px;border-top:1px solid #dfe6f5;font-weight:700;vertical-align:middle}
+table.log td img{width:40px;height:40px;vertical-align:middle;border-radius:8px;background:#E6F6FB}
+table.log tr.empty td{color:#9aa6bf}
+/* intro */
+#intro{position:fixed;inset:0;z-index:15;pointer-events:none;display:none}
+#intro.show{display:block}
+#intro .t{position:absolute;left:50%;top:16%;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 3px 0 var(--navy),0 0 18px rgba(0,0,0,.35);transition:opacity .6s;width:94vw}
+#intro .t h1{font-family:"Lalezar";font-weight:400;font-size:clamp(40px,8vw,84px);margin:0;line-height:1.1}
+#intro .t p{font-weight:800;font-size:clamp(16px,2.4vw,24px);margin:6px 0 0}
+#intro .q{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:min(640px,92vw);padding:12px 18px;font-weight:800;font-size:clamp(16px,2.3vw,22px);line-height:1.8;text-align:center;opacity:0;transition:opacity .6s}
+#skip{position:absolute;bottom:18px;left:18px;pointer-events:auto}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:14;transition:opacity .25s}
+/* quiz */
+#quiz .paper{width:min(860px,97vw)}
+#deck{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:96px;margin:8px 0 12px}
+.card{width:92px;touch-action:none;background:#fff;border:2.5px solid var(--navy);border-radius:14px;padding:4px 4px 2px;text-align:center;box-shadow:0 3px 0 var(--navy);font-weight:800;font-size:13px;cursor:grab;transition:transform .2s}
+.card img{width:80px;height:62px;object-fit:contain;display:block;margin:0 auto}
+.card.drag{position:fixed;z-index:40;transform:scale(1.08) rotate(-3deg);transition:none;box-shadow:0 10px 20px rgba(0,0,0,.25)}
+.card.back{animation:shake .4s}
+#baskets{display:flex;gap:12px}
+.basket{flex:1;min-height:170px;border:3px dashed var(--navy);border-radius:18px;padding:8px;background:#F4F7FD;transition:background .15s,transform .15s}
+.basket h3{margin:0 0 6px;font-family:"Lalezar";font-weight:400;font-size:21px;text-align:center}
+.basket .in{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.basket .in .card{width:76px;font-size:11.5px;cursor:default;box-shadow:none}
+.basket .in .card img{width:64px;height:48px}
+.basket.hot{background:#FFF1B8;transform:scale(1.02)}
+#gill.basket{background:#E3F4FB} #lung.basket{background:#FDEBF0}
+#qMsg{min-height:30px;text-align:center;font-weight:800;font-size:15.5px;margin-top:8px}
+.stars{font-size:44px;text-align:center;letter-spacing:4px}
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:var(--navy);color:#fff;border-radius:16px;padding:12px 20px;font-weight:800;opacity:0;pointer-events:none;transition:all .25s;z-index:30;text-align:center;max-width:86vw}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media (max-height:640px),(max-width:600px){
+  #title h1{font-size:18px}#title .brand{display:none}
+  .chip{font-size:13px;padding:4px 8px}.chip b{font-size:16px}
+  #panel{top:auto;bottom:8px;right:8px;left:8px;width:auto;max-height:52vh;padding:10px 12px}
+  #hud{top:62px;left:8px;right:8px;max-width:none}#title{right:8px;top:8px}
+  #panel .hd img{width:46px;height:46px}#panel h2{font-size:21px}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="hud">
+  <div class="chip">🔬 فحصت <b id="hCount">0</b>/8</div>
+  <button class="chip" id="hLog">📒 السجل</button>
+  <button class="chip" id="hPuz">🧩 حلّ اللغز</button>
+  <button class="chip" id="hAR" title="ضعه على طاولتك">📱 AR</button>
+</div>
+<div id="title" class="paper"><span class="brand">دفتر الشطّار ✏️</span><h1>🔬 مختبر الأنفاس</h1></div>
+<div id="coach" class="paper">👆 المس أي حيوان لتفحصه</div>
+
+<div id="panel" class="paper" aria-live="polite">
+  <div class="hd"><img id="pImg" alt=""><h2 id="pName"></h2><button id="pClose" aria-label="العودة إلى الحوض">✕</button></div>
+  <div class="step" id="s1"><h3><i>1</i>توقّع أولاً: بماذا يتنفس <span class="pn"></span>؟</h3>
+    <div class="opts"><button class="btn" data-o="gills">🫧 بالخياشيم</button><button class="btn" data-o="lungs">🫁 بالرئتين</button></div>
+    <div class="fb" id="f1"></div></div>
+  <div class="step lock" id="s2"><h3><i>2</i>تحقّق بالأدلة</h3>
+    <div class="tools"><button class="btn" id="tLens"><span>🔍</span>العدسة</button><button class="btn" id="tWatch"><span>⏱️</span>راقبه</button><button class="btn" id="tAR"><span>📱</span>على طاولتك</button></div>
+    <div id="air"><div class="lbl"><span>🫁 الهواء في رئتيه</span><span id="airTxt"></span></div><div class="bar"><i id="airBar"></i></div></div>
+    <div class="fb" id="f2"></div></div>
+  <div class="step lock" id="s3"><h3><i>3</i>إلى أيّ مجموعة ينتمي؟</h3>
+    <div class="opts"><button class="btn" data-g="fish">🐟 الأسماك</button><button class="btn" data-g="mammal">🐬 الثدييات</button><button class="btn" data-g="reptile">🐊 الزواحف</button></div>
+    <div class="fb" id="f3"></div></div>
+  <div class="fact" id="pFact" style="display:none"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn y" id="pNext" style="flex:1;display:none">الحيوان التالي ←</button></div>
+</div>
+
+<div class="modal" id="mPredict"><div class="paper">
+  <h2>🧩 لغز المختبر</h2>
+  <div class="puzzle">«يصعد الأطوم إلى سطح الماء كل بضع دقائق، أما الهامور فيبقى تحت الماء. لماذا؟»</div>
+  <p>ما توقّعك؟ اختر، وستعرف الإجابة بنفسك بعد أن تفحص الحيوانات.</p>
+  <div class="col" id="predOpts">
+    <button class="btn" data-p="0">لأن الأطوم يتنفس الهواء، والهامور يتنفس في الماء</button>
+    <button class="btn" data-p="1">لأن الأطوم يحب ضوء الشمس</button>
+    <button class="btn" data-p="2">لأن الهامور يخاف من السطح</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mLog"><div class="paper">
+  <h2>📒 سجل المختبر</h2>
+  <table class="log"><thead><tr><th>الحيوان</th><th>مجموعته</th><th>عضو التنفس</th><th>يصعد ليتنفس؟</th></tr></thead><tbody id="logBody"></tbody></table>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn y" id="logClose" style="flex:1">العودة إلى المختبر</button><button class="btn p" id="logPuz" style="flex:1">🧩 حلّ اللغز</button></div>
+</div></div>
+
+<div class="modal" id="mSolve"><div class="paper">
+  <h2>🧩 حلّ اللغز</h2>
+  <div class="puzzle">«يصعد الأطوم إلى سطح الماء كل بضع دقائق، أما الهامور فيبقى تحت الماء. لماذا؟»</div>
+  <p id="yourPred" style="color:#5A6B8C"></p>
+  <div id="solveA"><p>بعد أن فحصت الحيوانات الثمانية، اختر التفسير الصحيح:</p>
+  <div class="col" id="solveOpts">
+    <button class="btn" data-s="no1">لأن الأطوم يحب ضوء الشمس، والهامور يحب الظل</button>
+    <button class="btn" data-s="ok">لأن الأطوم من الثدييات يتنفس الهواء بالرئتين، والهامور سمكة تتنفس في الماء بالخياشيم</button>
+    <button class="btn" data-s="no2">لأن الهامور لا يحتاج إلى التنفس</button>
+  </div><div class="fb" id="fs1"></div></div>
+  <div id="solveB" style="display:none"><p>والآن اكتشف القاعدة: كيف نعرف عضو تنفس أي حيوان يعيش في الماء؟</p>
+  <div class="col" id="ruleOpts">
+    <button class="btn" data-r="no1">كل حيوان يعيش في الماء يتنفس بالخياشيم</button>
+    <button class="btn" data-r="no2">كل حيوان كبير يتنفس بالرئتين</button>
+    <button class="btn" data-r="ok">نسأل: إلى أيّ مجموعة ينتمي الحيوان؟ الأسماك بالخياشيم، والثدييات والزواحف بالرئتين</button>
+  </div><div class="fb" id="fs2"></div></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="solveClose" style="flex:1">العودة</button><button class="btn p" id="toQuiz" style="flex:1;display:none">🧺 إلى التقييم: سلّتا الأنفاس</button></div>
+</div></div>
+
+<div class="modal" id="quiz"><div class="paper">
+  <h2>🧺 سلّتا الأنفاس</h2>
+  <p style="margin:0">اسحب كل حيوان إلى السلّة الصحيحة.</p>
+  <div id="deck"></div>
+  <div id="baskets"><div class="basket" id="gill"><h3>🫧 يتنفس بالخياشيم</h3><div class="in"></div></div><div class="basket" id="lung"><h3>🫁 يتنفس بالرئتين</h3><div class="in"></div></div></div>
+  <div id="qMsg"></div>
+</div></div>
+
+<div class="modal" id="mResult"><div class="paper" style="text-align:center">
+  <div class="stars" id="rStars"></div><h2 id="rTitle"></h2><p id="rText"></p>
+  <div id="rRetry" class="col"></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="rLab" style="flex:1">العودة إلى المختبر</button><button class="btn y" id="rAgain" style="flex:1">🔁 أعد التقييم</button></div>
+</div></div>
+
+<div id="intro"><div class="t" id="iT"><h1>🔬 مختبر الأنفاس</h1><p>لغز من بحر البحرين</p></div>
+  <div class="q paper" id="iQ">يصعد <b>الأطوم</b> إلى سطح الماء كل بضع دقائق…<br>أما <b>الهامور</b> فيبقى تحت الماء. لماذا؟ 🤔</div>
+  <button class="btn y" id="skip">تخطَّ ⏭</button></div>
+<div id="fade"></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.6.10/umd/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/USDZExporter.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const SURF=9;                                   // water surface height
+const UW_COL=new THREE.Color("#1D7EA0"), SKY_FOG=new THREE.Color("#BFE7F5");
+
+/* ====================== renderer ====================== */
+const canvas=$("c");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
+const TOUCH=matchMedia("(pointer: coarse)").matches;
+let DPR=Math.min(devicePixelRatio||1,TOUCH?1.5:1.75);renderer.setPixelRatio(DPR);
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;
+const scene=new THREE.Scene();
+const C=h=>new THREE.Color(h).convertSRGBToLinear();
+scene.fog=new THREE.FogExp2(C("#1D7EA0"),.052);
+scene.background=C("#1D7EA0");
+const camera=new THREE.PerspectiveCamera(44,1,.05,400);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=false;controls.minDistance=2;controls.maxDistance=16;controls.maxPolarAngle=1.62;controls.minPolarAngle=.25;
+let fogDen=.052;
+const U={uTime:{value:0},uFogCol:{value:new THREE.Color("#1D7EA0")},uFogDen:{value:.052}};
+
+/* lights */
+const hemi=new THREE.HemisphereLight(C("#CFF4FF"),C("#C9B48A"),.95);scene.add(hemi);
+const sun=new THREE.DirectionalLight(C("#FFF6E0"),.9);sun.position.set(-4,20,6);scene.add(sun);
+const fill=new THREE.DirectionalLight(C("#7FD8FF"),.35);fill.position.set(6,4,-6);scene.add(fill);
+
+/* toon + ink */
+const GRAD=(()=>{const d=new Uint8Array([105,105,105,180,180,180,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;})();
+const toon=(hex,o)=>new THREE.MeshToonMaterial(Object.assign({color:C(hex),gradientMap:GRAD},o||{}));
+const inkStatic={};function ink(w){const k=w.toFixed(3);if(inkStatic[k])return inkStatic[k];const m=new THREE.MeshBasicMaterial({color:C("#1B2A4A"),side:THREE.BackSide});
+ m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","vec3 transformed = position + normal * "+k+";");};m.customProgramCacheKey=()=>"ink"+k;return inkStatic[k]=m;}
+function mesh(geo,mat,parent,w){const o=new THREE.Mesh(geo,mat);if(w){const l=new THREE.Mesh(geo,ink(w));o.add(l);}(parent||scene).add(o);return o;}
+
+/* ====================== environment ====================== */
+const FOGGLSL=`uniform vec3 uFogCol;uniform float uFogDen;vec3 applyFog(vec3 c,vec3 w){float d=length(w-cameraPosition);float f=1.-exp(-d*d*uFogDen*uFogDen);return mix(c,uFogCol,clamp(f,0.,1.));}`;
+// sea floor with caustics
+const floorMat=new THREE.ShaderMaterial({uniforms:U,toneMapped:false,
+ vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uTime;varying vec3 vW;${FOGGLSL}
+ float cau(vec2 p){float v=0.;for(int i=0;i<3;i++){p+=vec2(sin(p.y*1.3+uTime*.55),cos(p.x*1.1-uTime*.45));v+=abs(sin(p.x)*cos(p.y));p*=1.55;}return v;}
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 q=vW.xz;float n=h(floor(q*4.))*.06+sin(q.x*.7+sin(q.y*.5))*.03;
+  vec3 sand=vec3(.84,.76,.56)+n; float k=pow(1.-clamp(cau(q*.42)/2.1,0.,1.),5.)*1.6;
+  float ring=smoothstep(.15,0.,abs(length(q)-3.3))*.0;
+  vec3 c=sand*.66+vec3(.75,.97,1.)*k*.55; gl_FragColor=vec4(applyFog(c,vW),1.);}`});
+const floorGeo=new THREE.PlaneGeometry(160,160,80,80);floorGeo.rotateX(-Math.PI/2);
+{const p=floorGeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z);p.setY(i,(r>6?Math.sin(x*.18)*Math.cos(z*.15)*.6+Math.max(0,r-24)*.12:0));}floorGeo.computeVertexNormals();}
+scene.add(new THREE.Mesh(floorGeo,floorMat));
+// surface (seen from above and below)
+const surfMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,side:THREE.DoubleSide,depthWrite:false,toneMapped:false,
+ vertexShader:`uniform float uTime;varying vec3 vW;void main(){vec3 p=position;vec4 w=modelMatrix*vec4(p,1.);w.y+=sin(w.x*.6+uTime*1.2)*.05+cos(w.z*.5+uTime)*.05;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uTime;varying vec3 vW;${FOGGLSL}
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){float r=sin(vW.x*1.3+uTime)*cos(vW.z*1.1-uTime*.8)+.5*sin((vW.x+vW.z)*2.3+uTime*1.7);
+  if(cameraPosition.y>${SURF.toFixed(1)}){vec3 c=mix(vec3(.04,.42,.55),vec3(.16,.66,.74),.5+.22*r);
+    float d=length(vW-cameraPosition);float sp=step(.994,h(floor(vW.xz*16.)+floor(uTime*4.)))*.7*(1.-clamp(d/40.,0.,1.));
+    c=mix(c,vec3(.78,.92,.96),clamp(d/140.,0.,1.)); gl_FragColor=vec4(c+sp,.96);}
+  else{vec3 c=mix(vec3(.42,.84,.95),vec3(.9,1.,1.),.5+.45*r);float d=length(vW.xz-cameraPosition.xz);
+    float a=mix(.75,.0,clamp(d/38.,0.,1.));gl_FragColor=vec4(applyFog(c,vW),a);}}`});
+const surf=new THREE.Mesh(new THREE.PlaneGeometry(400,400,1,1),surfMat);surf.rotation.x=-Math.PI/2;surf.position.y=SURF;surf.renderOrder=5;scene.add(surf);
+// sky dome (only visible above water)
+const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,toneMapped:false,
+ vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 vP;void main(){float y=normalize(vP).y;vec3 c=mix(vec3(.98,.9,.74),vec3(.36,.68,.93),smoothstep(-.02,.45,y));
+  vec3 s=normalize(vec3(-.5,.28,-.8));float sd=max(0.,dot(normalize(vP),s));c+=vec3(1.,.9,.6)*pow(sd,180.)*1.5+vec3(1.,.85,.6)*pow(sd,8.)*.25;gl_FragColor=vec4(c,1.);}`}));
+scene.add(sky);
+// light shafts
+const shaftMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false,
+ vertexShader:`varying float vY;varying vec3 vW;void main(){vY=uv.y;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uTime;varying float vY;varying vec3 vW;void main(){float a=pow(vY,1.6)*.16*(.7+.3*sin(uTime*.7+vW.x));if(cameraPosition.y>${SURF.toFixed(1)})a=0.;gl_FragColor=vec4(.75,.95,1.,a);}`});
+const shafts=[];for(let i=0;i<9;i++){const g=new THREE.CylinderGeometry(.6+Math.random()*.6,1.6+Math.random()*1.4,SURF,12,1,true);g.translate(0,SURF/2,0);
+ const m=new THREE.Mesh(g,shaftMat);const a=i/9*Math.PI*2+Math.random();const r=3+Math.random()*9;m.position.set(Math.cos(a)*r,0,Math.sin(a)*r-2);m.rotation.z=.18;m.rotation.x=-.12;m.userData.ph=Math.random()*6;scene.add(m);shafts.push(m);}
+// seagrass meadow (Bahrain dugongs graze on seagrass)
+(()=>{const blades=1400,pos=[],base=[],hh=[];
+ for(let i=0;i<blades;i++){let x,z;do{const a=Math.random()*Math.PI*2,r=4.2+Math.pow(Math.random(),.8)*20;x=Math.cos(a)*r;z=Math.sin(a)*r;}while(false);
+  const h=.35+Math.random()*.9,w=.05,ang=Math.random()*Math.PI;const dx=Math.cos(ang)*w,dz=Math.sin(ang)*w;
+  const q=[[-dx,0,-dz],[dx,0,dz],[0,h,0]];q.forEach(v=>{pos.push(x+v[0],v[1],z+v[2]);base.push(x,z);hh.push(v[1]/h);});}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("aBase",new THREE.Float32BufferAttribute(base,2));g.setAttribute("aH",new THREE.Float32BufferAttribute(hh,1));
+ const m=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,toneMapped:false,
+  vertexShader:`uniform float uTime;attribute vec2 aBase;attribute float aH;varying float vH;varying vec3 vW;void main(){vec3 p=position;float s=sin(uTime*1.3+aBase.x*.5+aBase.y*.35)*.22*aH*aH;p.x+=s;p.z+=s*.5;vH=aH;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`varying float vH;varying vec3 vW;${FOGGLSL}void main(){vec3 c=mix(vec3(.13,.42,.26),vec3(.45,.78,.42),vH);gl_FragColor=vec4(applyFog(c,vW),1.);}`});
+ scene.add(new THREE.Mesh(g,m));})();
+// rocks & coral
+(()=>{const rg=new THREE.DodecahedronGeometry(1,1);const rc=["#8E8A7E","#A59B88","#7D8C86"];
+ [[-6.5,-4,1.6],[7,-5,2],[-9,3,1.2],[9.5,2.5,1.4],[-3.8,-8,1.8],[4.5,-9,1.3]].forEach(([x,z,s],i)=>{const r=mesh(rg,toon(rc[i%3]),scene,.03);r.position.set(x,s*.35,z);r.scale.set(s,s*.7,s*.9);r.rotation.y=i;});
+ const cc=["#FF7F8E","#FFB347","#B07CFF","#FF6FB5","#7FE0C8"];
+ for(let i=0;i<16;i++){const a=Math.random()*Math.PI*2,r=5+Math.random()*7;const g=new THREE.Group();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(g);
+  const col=toon(cc[i%5]);const n=3+(i%3);for(let k=0;k<n;k++){const h=.4+Math.random()*.7;const b=mesh(new THREE.CylinderGeometry(.05,.08,h,6),col,g,.012);b.position.set((Math.random()-.5)*.3,h/2,(Math.random()-.5)*.3);b.rotation.set((Math.random()-.5)*.8,0,(Math.random()-.5)*.8);
+   const t=mesh(new THREE.SphereGeometry(.09,8,6),col,b,.01);t.position.y=h/2;}}})();
+// the station: platform, glowing ring, sign, holo beam
+const station=new THREE.Group();scene.add(station);
+mesh(new THREE.CylinderGeometry(3.1,3.4,.4,48),toon("#3E5872"),station,.03).position.y=.2;
+mesh(new THREE.CylinderGeometry(2.6,2.6,.06,48),toon("#E9F4F8"),station,0).position.y=.42;
+const ringMat=new THREE.MeshBasicMaterial({color:C("#7FF0FF")});
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.85,.06,8,80),ringMat);ring.rotation.x=Math.PI/2;ring.position.y=.44;station.add(ring);
+const pedestal=mesh(new THREE.CylinderGeometry(.5,.7,.6,24),toon("#2E4560"),station,.02);pedestal.position.y=.7;
+const padRing=new THREE.Mesh(new THREE.TorusGeometry(.55,.04,8,40),ringMat);padRing.rotation.x=Math.PI/2;padRing.position.y=1.01;station.add(padRing);
+const beamMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false,
+ vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float uTime;varying vec2 vU;uniform float uBeam;void main(){float a=(1.-vU.y)*.35*uBeam*(.75+.25*sin(vU.y*40.-uTime*6.));gl_FragColor=vec4(.5,.95,1.,a);}`});
+beamMat.uniforms=Object.assign({uBeam:{value:0}},U);
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.3,.55,3.6,32,1,true),beamMat);beam.position.y=2.9;station.add(beam);
+// sign
+const sign=(()=>{const c=document.createElement("canvas");c.width=1024;c.height=256;const x=c.getContext("2d");
+ x.fillStyle="#FFFDF7";x.strokeStyle="#1B2A4A";x.lineWidth=14;const r=40;x.beginPath();x.moveTo(r,8);x.arcTo(1016,8,1016,248,r);x.arcTo(1016,248,8,248,r);x.arcTo(8,248,8,8,r);x.arcTo(8,8,1016,8,r);x.fill();x.stroke();
+ x.fillStyle="#E5484D";x.fillRect(970,14,32,228);x.direction="rtl";x.textAlign="center";x.fillStyle="#1B2A4A";x.font="120px Lalezar, Tajawal, sans-serif";x.fillText("مختبر الأنفاس",500,165);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(0,1.25,-3.25);station.add(m);
+ const post=mesh(new THREE.CylinderGeometry(.06,.06,.9,8),toon("#2E4560"),station,.01);post.position.set(-1.6,.8,-3.25);const p2=post.clone();p2.position.x=1.6;station.add(p2);return {m,t,c};})();
+document.fonts&&document.fonts.ready.then(()=>{const x=sign.c.getContext("2d");x.clearRect(0,0,1024,256);x.fillStyle="#FFFDF7";x.strokeStyle="#1B2A4A";x.lineWidth=14;const r=40;x.beginPath();x.moveTo(r,8);x.arcTo(1016,8,1016,248,r);x.arcTo(1016,248,8,248,r);x.arcTo(8,248,8,8,r);x.arcTo(8,8,1016,8,r);x.fill();x.stroke();x.fillStyle="#E5484D";x.fillRect(970,14,32,228);x.direction="rtl";x.textAlign="center";x.fillStyle="#1B2A4A";x.font="120px Lalezar, sans-serif";x.fillText("مختبر الأنفاس",500,165);sign.t.needsUpdate=true;});
+// dhow (seen in the opening)
+const dhow=new THREE.Group();scene.add(dhow);dhow.position.set(16,SURF,-30);dhow.rotation.y=.6;
+(()=>{const hs=new THREE.Shape();hs.moveTo(-3,0);hs.quadraticCurveTo(-3.2,1.1,-3.8,1.4);hs.lineTo(3.4,1.2);hs.quadraticCurveTo(2.8,.4,2.2,0);hs.lineTo(-3,0);
+ const hull=mesh(new THREE.ExtrudeGeometry(hs,{depth:1.4,bevelEnabled:true,bevelSize:.1,bevelThickness:.1,bevelSegments:2}),toon("#9A6A3E"),dhow,.04);hull.position.set(0,-.5,-.7);
+ const mast=mesh(new THREE.CylinderGeometry(.07,.09,5.5,8),toon("#6E4A2A"),dhow,.02);mast.position.set(.3,3.3,0);mast.rotation.z=-.08;
+ const ss=new THREE.Shape();ss.moveTo(0,0);ss.lineTo(4.2,.2);ss.quadraticCurveTo(2.2,1.9,-.6,4.6);ss.lineTo(0,0);
+ const sail=mesh(new THREE.ShapeGeometry(ss),toon("#FFF6E2",{side:THREE.DoubleSide}),dhow,0);sail.position.set(-1.6,1.2,0);})();
+// particles: plankton + bubbles
+const plank=(()=>{const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*40;p[i*3+1]=Math.random()*SURF;p[i*3+2]=(Math.random()-.5)*40;}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));
+ const m=new THREE.PointsMaterial({color:C("#E8FFFF"),size:.05,transparent:true,opacity:.65,depthWrite:false});const o=new THREE.Points(g,m);scene.add(o);return o;})();
+const bubTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=5;x.beginPath();x.arc(32,32,24,0,7);x.stroke();x.fillStyle="rgba(255,255,255,.22)";x.fill();x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.arc(24,22,6,0,7);x.fill();return new THREE.CanvasTexture(c);})();
+const BUB_N=260;const bubPos=new Float32Array(BUB_N*3),bubVel=new Float32Array(BUB_N*3),bubLife=new Float32Array(BUB_N);
+const bubGeo=new THREE.BufferGeometry();bubGeo.setAttribute("position",new THREE.BufferAttribute(bubPos,3));
+const bubbles=new THREE.Points(bubGeo,new THREE.PointsMaterial({map:bubTex,size:.16,transparent:true,depthWrite:false}));scene.add(bubbles);let bubI=0;
+for(let i=0;i<BUB_N;i++)bubPos[i*3+1]=-99;
+function emitBubble(x,y,z,vx,vy,vz,life){const i=bubI++%BUB_N;bubPos[i*3]=x;bubPos[i*3+1]=y;bubPos[i*3+2]=z;bubVel[i*3]=vx;bubVel[i*3+1]=vy;bubVel[i*3+2]=vz;bubLife[i]=life;}
+// spray above surface (blowhole spout)
+const SPR_N=160;const sprPos=new Float32Array(SPR_N*3),sprVel=new Float32Array(SPR_N*3),sprLife=new Float32Array(SPR_N);let sprI=0;
+const sprGeo=new THREE.BufferGeometry();sprGeo.setAttribute("position",new THREE.BufferAttribute(sprPos,3));
+const spray=new THREE.Points(sprGeo,new THREE.PointsMaterial({color:C("#FFFFFF"),size:.22,map:bubTex,transparent:true,opacity:.95,depthWrite:false}));scene.add(spray);
+for(let i=0;i<SPR_N;i++)sprPos[i*3+1]=-99;
+function spout(x,y,z,big){const n=big?60:22;for(let k=0;k<n;k++){const i=sprI++%SPR_N;sprPos[i*3]=x;sprPos[i*3+1]=y;sprPos[i*3+2]=z;const a=Math.random()*Math.PI*2,s=Math.random()*(big?.9:.4);
+ sprVel[i*3]=Math.cos(a)*s;sprVel[i*3+1]=(big?4.2:1.8)+Math.random()*(big?2.4:1);sprVel[i*3+2]=Math.sin(a)*s;sprLife[i]=1.3+Math.random()*.6;}
+ for(let k=0;k<18;k++)emitBubble(x+(Math.random()-.5)*.5,y-.2,z+(Math.random()-.5)*.5,(Math.random()-.5)*.6,-.2-Math.random()*.5,(Math.random()-.5)*.6,1.2);}
+
+/* ====================== animal builder ====================== */
+// Parts are built in "animal space": length along +z (head at +z), up +y. Merged into one geometry with vertex colours,
+// so the whole body can swim with one shader wave (fish & crocodile: side-to-side; whales, dolphins, dugongs: up-and-down).
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function lathe(profile,L,R,sx,sy,seg){const pts=profile.map(([r,y])=>new THREE.Vector2(Math.max(r*R,.0005),y*L));
+ const g=new THREE.LatheGeometry(pts,seg||28);g.rotateX(Math.PI/2);g.scale(sx||1,sy||1,1);return g;}
+function profR(profile,yn){for(let i=1;i<profile.length;i++){const [r0,y0]=profile[i-1],[r1,y1]=profile[i];if(yn<=y1)return lerp(r0,r1,(yn-y0)/(y1-y0||1));}return 0;}
+function finShape(pts){const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);s.closePath();return s;}
+function extrude(shape,depth,bev){const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bev||depth*.5,bevelSize:bev||depth*.5,bevelSegments:2,curveSegments:8});g.translate(0,0,-depth/2);return g;}
+function vFin(shape,depth){const g=extrude(shape,depth);g.rotateY(-Math.PI/2);return g;}       // fin in the y–z plane (x = thickness)
+function hFin(shape,depth){const g=extrude(shape,depth);g.rotateX(-Math.PI/2);return g;}       // flukes in the x–z plane (y = thickness)
+const sph=(r,w,h)=>new THREE.SphereGeometry(r,w||14,h||10);
+function P(geo,col,pos,rot,scl){const g=geo.clone();const m=new THREE.Matrix4().compose(pos||V3(0,0,0),new THREE.Quaternion().setFromEuler(new THREE.Euler(...(rot||[0,0,0]))),scl||V3(1,1,1));g.applyMatrix4(m);return {g,col};}
+
+function buildSpecies(spec){
+ const L=spec.L,R=spec.R||1,parts=[];const prof=spec.profile,sx=spec.sx||1,sy=spec.sy||1;
+ const body=lathe(prof,L,L*R,sx,sy,32);parts.push({g:body,col:spec.top,fn:spec.bodyFn});
+ const rAt=zn=>profR(prof,zn)*L*R;  // radius at normalised z (-.5..+.5)
+ spec.extra(parts,{L,R,rAt,sx,sy});
+ // merge with vertex colours
+ const geos=parts.map(p=>{let g=p.g.index?p.g.toNonIndexed():p.g.clone();g.deleteAttribute("uv");if(g.attributes.uv2)g.deleteAttribute("uv2");g.clearGroups();if(!g.attributes.normal)g.computeVertexNormals();
+  const pos=g.attributes.position,col=new Float32Array(pos.count*3),c=new THREE.Color();
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);c.copy(p.fn?p.fn(x,y,z,L):C(p.col));col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  g.setAttribute("color",new THREE.BufferAttribute(col,3));return g;});
+ const merged=THREE.BufferGeometryUtils.mergeBufferGeometries(geos,false);merged.computeBoundingSphere();
+ return {geo:merged,parts,rAt};}
+const mix3=(a,b,t)=>C(a).lerp(C(b),t);
+const bellyFn=(top,bel,ymin,ymax)=>(x,y,z)=>mix3(bel,top,sm(ymin,ymax,y));
+
+const FISH_PROF=[[0,-.5],[.035,-.47],[.05,-.4],[.11,-.25],[.2,-.05],[.235,.08],[.225,.2],[.18,.32],[.11,.42],[.04,.485],[0,.5]];
+function fishExtras(o){return (parts,k)=>{const {L,rAt,sx}=k;const fc=o.fin;
+  // tail
+  const tail=o.fork?[[0,0],[-.2,.22],[-.27,.24],[-.15,0],[-.27,-.24],[-.2,-.22]]:[[0,0],[-.16,.17],[-.22,.14],[-.24,0],[-.22,-.14],[-.16,-.17]];
+  parts.push({...P(vFin(finShape(tail.map(([a,b])=>[a*L,b*L])),.012*L),fc,V3(0,0,-.45*L)),fn:null});
+  // dorsal
+  const d=o.dorsal||[[.12,0],[.05,.13],[-.08,.12],[-.22,.06],[-.25,0]];
+  parts.push(P(vFin(finShape(d.map(([a,b])=>[a*L,b*L])),.01*L),fc,V3(0,rAt(.0)*(k.sy||1)*.92,0)));
+  // anal
+  parts.push(P(vFin(finShape([[0,0],[-.08,-.07],[-.16,-.06],[-.17,0]].map(([a,b])=>[a*L,b*L])),.01*L),fc,V3(0,-rAt(-.15)*(k.sy||1)*.9,-.12*L)));
+  // pectorals
+  [-1,1].forEach(s=>parts.push(P(vFin(finShape([[0,0],[-.07,.05],[-.12,0],[-.07,-.03]].map(([a,b])=>[a*L,b*L])),.008*L),fc,V3(s*rAt(.22)*sx*.95,-.03*L,.2*L),[0,s*.5,s*.3])));
+  // eye
+  const ez=.36*L,er=rAt(.36)*sx*.88,eR=Math.min(.042*L,rAt(.36)*.42);[-1,1].forEach(s=>{parts.push(P(sph(eR),"#FFFFFF",V3(s*er,.045*L*Math.min(1,k.R),ez)));parts.push(P(sph(eR*.6),"#11182A",V3(s*(er+eR*.55),.047*L*Math.min(1,k.R),ez+eR*.15)));});
+  // mouth
+  parts.push(P(new THREE.TorusGeometry(.03*L,.007*L,6,12,Math.PI),"#3A2A2A",V3(0,-.015*L,.49*L),[Math.PI/2,0,Math.PI]));
+  if(o.slits){[-1,1].forEach(s=>{for(let j=0;j<5;j++)parts.push(P(new THREE.BoxGeometry(.004*L,.07*L,.008*L),"#2E3B48",V3(s*rAt(.3-j*.03)*sx*.99,-.005*L,(.3-j*.03)*L),[0,0,s*.15]));});}
+  else{[-1,1].forEach(s=>parts.push(P(new THREE.TorusGeometry(.085*L,.006*L,5,16,Math.PI*.9),o.line||"#4A3424",V3(s*rAt(.28)*sx*.96,0,.27*L),[0,s*Math.PI/2,Math.PI*.55])));}
+  if(o.more)o.more(parts,k);};}
+
+function cetExtras(o){return (parts,k)=>{const {L,rAt,sx}=k;
+  const fl=[[0,0],[.1*L,.06*L],[.3*L,.16*L],[.33*L,.22*L],[.16*L,.16*L],[0,.1*L],[-.16*L,.16*L],[-.33*L,.22*L],[-.3*L,.16*L],[-.1*L,.06*L]].map(([a,b])=>[a*(o.flukeW||1),b]);
+  parts.push(P(hFin(finShape(fl),.012*L),o.fin,V3(0,0,-.47*L)));
+  [-1,1].forEach(s=>parts.push(P(sph(.5,12,8),o.fin,V3(s*rAt(.18)*sx*1.02,-rAt(.18)*.45,.18*L),[.3,s*.5,s*.6],V3(.03*L,.012*L,.11*L*(o.flipper||1)))));
+  if(o.dorsal)parts.push(P(vFin(finShape(o.dorsal.map(([a,b])=>[a*L,b*L])),.012*L),o.fin,V3(0,rAt(-.05)*.9,-.05*L)));
+  const ez=o.eyeZ*L,er=rAt(o.eyeZ)*sx*.92;[-1,1].forEach(s=>{parts.push(P(sph(.016*L),"#11182A",V3(s*er,(o.eyeY||-.01)*L,ez)));});
+  if(o.blow)parts.push(P(sph(.5,10,6),"#1B2533",V3(0,rAt(o.blow)*.97,o.blow*L),[0,0,0],V3(.025*L,.006*L,.012*L)));
+  if(o.more)o.more(parts,k);};}
+
+const SPECIES=[
+ {id:"hamour",name:"الهامور",group:"fish",organ:"gills",L:1.35,R:1.15,sx:.62,profile:FISH_PROF,top:"#8B5E3C",
+  bodyFn:(x,y,z,L)=>{const spot=Math.sin(x*60)*Math.sin(y*55+z*9)*Math.sin(z*48);return mix3("#E9D2AE","#8B5E3C",sm(-.12*L,.08*L,y)).lerp(C("#4E3020"),spot>.55?.55:0);},
+  extra:fishExtras({fin:"#6F4A2E",line:"#4A3424"}),fact:"سمكة تعيش قرب الصخور في مياه البحرين. يمرّ الماء من فمه على خياشيمه فيتنفس وهو تحت الماء."},
+ {id:"shark",name:"القرش",group:"fish",organ:"gills",L:2.3,R:.85,sx:.8,profile:[[0,-.5],[.03,-.46],[.05,-.38],[.12,-.15],[.15,0],[.14,.18],[.1,.34],[.05,.45],[0,.5]],top:"#6F8496",
+  bodyFn:bellyFn("#6F8496","#F1F4F6",-.06,.04),extra:fishExtras({fin:"#5E7284",fork:true,slits:true,dorsal:[[.06,0],[-.02,.2],[-.09,.19],[-.12,0]]}),
+  fact:"القرش سمكة كبيرة. على جانبي رأسه فتحات خياشيم، يخرج منها الماء بعد أن يمرّ على خياشيمه."},
+ {id:"kanad",name:"الكنعد",group:"fish",organ:"gills",L:1.6,R:.62,sx:.6,profile:FISH_PROF,top:"#3E6E9E",
+  bodyFn:(x,y,z,L)=>{const bars=Math.sin(z*38)>.55&&y>0?1:0;return mix3("#E8F0F6","#3E6E9E",sm(-.05*L,.06*L,y)).lerp(C("#2A4C70"),bars*.6);},
+  extra:fishExtras({fin:"#3B5F86",fork:true,dorsal:[[.05,0],[0,.07],[-.08,.06],[-.1,0]],line:"#2A4C70"}),fact:"سمكة سريعة طويلة يحبها أهل البحرين. تتنفس بخياشيمها في الماء."},
+ {id:"sheri",name:"الشعري",group:"fish",organ:"gills",L:1.05,R:1.3,sx:.5,profile:FISH_PROF,top:"#9FB0B8",
+  bodyFn:(x,y,z,L)=>{const line=z>.33*L&&Math.abs(Math.sin(y*90+z*30))>.92?1:0;return mix3("#F3F1E6","#9FB0B8",sm(-.1*L,.1*L,y)).lerp(C("#2F7FD6"),line*.8);},
+  extra:fishExtras({fin:"#E7C15A",fork:true,line:"#6C7C84"}),fact:"سمكة معروفة في البحرين، على وجهها خطوط زرقاء. تتنفس بخياشيمها في الماء."},
+ {id:"whale",name:"الحوت",group:"mammal",organ:"lungs",L:3.3,R:.9,sx:.95,profile:[[0,-.5],[.03,-.46],[.06,-.36],[.12,-.12],[.15,.08],[.15,.28],[.12,.42],[.06,.49],[0,.5]],top:"#4F6E8A",
+  bodyFn:(x,y,z,L)=>{const groove=y<-.03*L&&z>.05*L&&Math.sin(x*80)>.6?1:0;return mix3("#D8E2EA","#4F6E8A",sm(-.07*L,.02*L,y)).lerp(C("#9FB1C0"),groove*.6);},
+  extra:cetExtras({fin:"#456177",dorsal:[[0,0],[-.03,.03],[-.06,0]],eyeZ:.33,eyeY:-.03,blow:.3,flukeW:1.05,flipper:1.4}),blow:.3,
+  fact:"الحوت من الثدييات، يرضع صغاره. في أعلى رأسه فتحة تنفس، يصعد إلى السطح ليتنفس الهواء بالرئتين."},
+ {id:"dolphin",name:"الدلفين",group:"mammal",organ:"lungs",L:1.9,R:.95,sx:.9,profile:[[0,-.5],[.04,-.45],[.07,-.35],[.15,-.1],[.17,.08],[.15,.25],[.11,.35],[.06,.4],[.045,.46],[.03,.5],[0,.505]],top:"#7C8EA3",
+  bodyFn:bellyFn("#7C8EA3","#E8EEF3",-.05,.03),extra:cetExtras({fin:"#6B7D92",dorsal:[[.06,0],[-.02,.12],[-.07,.13],[-.08,0]],eyeZ:.33,blow:.27}),blow:.27,
+  fact:"الدلفين من الثدييات، يرضع صغاره. له فتحة تنفس في أعلى رأسه، يصعد إلى السطح ليتنفس الهواء بالرئتين."},
+ {id:"dugong",name:"الأطوم",group:"mammal",organ:"lungs",L:2.0,R:1.05,sx:1,profile:[[0,-.5],[.05,-.45],[.09,-.35],[.17,-.12],[.2,.05],[.19,.2],[.15,.32],[.12,.4],[.1,.46],[0,.5]],top:"#9A8C84",
+  bodyFn:bellyFn("#9A8C84","#D9CFC6",-.08,.06),blow:.47,
+  extra:cetExtras({fin:"#857770",eyeZ:.36,eyeY:.01,flukeW:1.2,flipper:.9,more:(parts,{L})=>{
+   parts.push(P(sph(.5,16,12),"#A79A90",V3(0,-.055*L,.48*L),[.5,0,0],V3(.11*L,.075*L,.07*L)));  // drooping snout
+   [-1,1].forEach(s=>parts.push(P(sph(.008*L),"#2A2320",V3(s*.025*L,.025*L,.5*L))));}}),     // nostrils on top of the snout
+  fact:"الأطوم (بقرة البحر) من الثدييات، يعيش في مياه البحرين ويأكل الأعشاب البحرية. فتحتا أنفه في أعلى خطمه، يصعد إلى السطح كل بضع دقائق ليتنفس الهواء بالرئتين."},
+ {id:"croc",name:"التمساح",group:"reptile",organ:"lungs",L:2.4,R:1,sx:1,sy:.55,profile:[[0,-.5],[.02,-.45],[.035,-.3],[.06,-.12],[.1,0],[.12,.1],[.11,.2],[.07,.27],[.05,.3],[.04,.45],[0,.5]],top:"#4E6B3A",blow:.49,
+  bodyFn:(x,y,z,L)=>{const sc=(Math.sin(z*40)>.2&&y>0?1:0);return mix3("#D8D2A0","#4E6B3A",sm(-.02*L,.02*L,y)).lerp(C("#3B5229"),sc*.5);},
+  extra:(parts,{L,rAt})=>{
+   for(let j=0;j<16;j++){const z=(.15-j*.045)*L;if(z<-.47*L)break;[-1,1].forEach(s=>parts.push(P(new THREE.ConeGeometry(.012*L,.03*L,4),"#3B5229",V3(s*.02*L,rAt(z/L)*.55+.01*L,z))));}
+   [[.12,1],[-.1,1]].forEach(([z,f])=>[-1,1].forEach(s=>{parts.push(P(sph(.5,10,8),"#4E6B3A",V3(s*rAt(z)*1.05,-.03*L,z*L),[0,0,s*.6],V3(.05*L,.025*L,.035*L)));
+     parts.push(P(sph(.5,10,8),"#4E6B3A",V3(s*rAt(z)*1.25,-.055*L,(z-.03)*L),[0,0,0],V3(.03*L,.012*L,.05*L)));}));
+   [-1,1].forEach(s=>{parts.push(P(sph(.022*L),"#5B7A45",V3(s*.04*L,.045*L,.27*L)));parts.push(P(sph(.012*L),"#E8D14A",V3(s*.045*L,.058*L,.275*L)));parts.push(P(sph(.006*L),"#11182A",V3(s*.048*L,.066*L,.282*L)));});
+   [-1,1].forEach(s=>parts.push(P(sph(.008*L),"#1B2533",V3(s*.012*L,.03*L,.49*L))));},
+  fact:"التمساح من الزواحف. يقضي وقتاً طويلاً في الماء، وفتحتا أنفه في أعلى خطمه، فيتنفس الهواء بالرئتين."}];
+const GROUP_AR={fish:"الأسماك",mammal:"الثدييات",reptile:"الزواحف"},ORGAN_AR={gills:"الخياشيم",lungs:"الرئتين"};
+const GROUP_HINT={fish:"تلميح: له زعانف وخياشيم، ويضع بيضاً في الماء.",mammal:"تلميح: يرضع صغاره الحليب، ويتنفس الهواء.",reptile:"تلميح: جلده مغطى بحراشف قاسية، ويضع بيضاً على اليابسة."};
+
+/* shared shader pieces: swim wave + hologram */
+function waveUniforms(sp){const lateral=sp.group!=="mammal";
+ return {uTime:U.uTime,uSwim:{value:0},uAmp:{value:.06*sp.L},uFreq:{value:(lateral?5.5:3.6)/sp.L},uHead:{value:.32*sp.L},uLen:{value:.82*sp.L},uAxis:{value:lateral?V3(1,0,0):V3(0,1,0)},uSpeed:{value:lateral?6:3.6}};}
+const WAVE_HEAD=`uniform float uSwim,uAmp,uFreq,uHead,uLen,uSpeed;uniform vec3 uAxis;\n`;
+const WAVE_BODY=`float wf=clamp((uHead-position.z)/uLen,0.,1.);wf*=wf;transformed+=uAxis*sin(position.z*uFreq-uSwim*uSpeed)*uAmp*wf;`;
+function waveToon(Ux){const m=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:GRAD});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,Ux);s.vertexShader=WAVE_HEAD+s.vertexShader.replace("#include <begin_vertex>","vec3 transformed=vec3(position);"+WAVE_BODY);};m.customProgramCacheKey=()=>"waveToon";return m;}
+function waveInk(Ux,w){const m=new THREE.MeshBasicMaterial({color:C("#1B2A4A"),side:THREE.BackSide});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,Ux,{uPush:{value:w}});s.vertexShader="uniform float uPush;\n"+WAVE_HEAD+s.vertexShader.replace("#include <begin_vertex>","vec3 transformed=vec3(position);"+WAVE_BODY+"transformed+=normal*uPush;");};m.customProgramCacheKey=()=>"waveInk";return m;}
+function holoMat(Ux){return new THREE.ShaderMaterial({uniforms:Object.assign({uHolo:{value:0}},Ux),transparent:true,depthWrite:false,side:THREE.FrontSide,toneMapped:false,
+ vertexShader:`uniform float uTime;${WAVE_HEAD}varying vec3 vN;varying vec3 vV;varying vec3 vC;attribute vec3 color;void main(){vec3 transformed=vec3(position);${WAVE_BODY}
+  vec4 mv=modelViewMatrix*vec4(transformed,1.);vN=normalize(normalMatrix*normal);vV=-mv.xyz;vC=color;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform float uTime,uHolo;varying vec3 vN;varying vec3 vV;varying vec3 vC;void main(){float r=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);
+  float scan=.06*sin(gl_FragCoord.y*.9-uTime*8.);vec3 c=mix(vec3(.25,.75,1.),vec3(.85,1.,1.),r)+scan;gl_FragColor=vec4(c,(.16+r*.78+scan)*uHolo);}`});}
+
+/* ====================== animals in the world ====================== */
+const animals=[];const tmpV=new THREE.Vector3();
+const gillMat=new THREE.MeshBasicMaterial({color:C("#FF4D6A"),transparent:true,opacity:0,depthWrite:false});
+const lungMat=new THREE.MeshBasicMaterial({color:C("#FF8FB0"),transparent:true,opacity:0,depthWrite:false});
+const tubeMat=new THREE.MeshBasicMaterial({color:C("#FFFFFF"),transparent:true,opacity:0,depthWrite:false});
+SPECIES.forEach((sp,idx)=>{
+ const built=buildSpecies(sp);const Ux=waveUniforms(sp);
+ const root=new THREE.Group();scene.add(root);
+ const pivot=new THREE.Group();root.add(pivot);
+ const bodyMat=waveToon(Ux);const holo=holoMat(Ux);
+ const body=new THREE.Mesh(built.geo,bodyMat);pivot.add(body);
+ const outline=new THREE.Mesh(built.geo,waveInk(Ux,.012*Math.sqrt(sp.L)));pivot.add(outline);
+ const holoMesh=new THREE.Mesh(built.geo,holo);holoMesh.visible=false;holoMesh.renderOrder=3;pivot.add(holoMesh);
+ // organs (hidden until the lens is used)
+ const organs=new THREE.Group();pivot.add(organs);const L=sp.L,rAt=built.rAt;
+ if(sp.organ==="gills"){const z0=.27*L;[-1,1].forEach(s=>{for(let j=0;j<4;j++){const t=new THREE.Mesh(new THREE.TorusGeometry(rAt(.27)*.55,.012*L,6,18,Math.PI*1.1),gillMat);
+   t.rotation.set(0,s*Math.PI/2,Math.PI*.95);t.position.set(s*rAt(.27)*(sp.sx||1)*.55,-.01*L,z0-j*.022*L);organs.add(t);
+   for(let f=0;f<9;f++){const fl=new THREE.Mesh(new THREE.CylinderGeometry(.004*L,.004*L,.05*L,4),gillMat);const a=Math.PI*.1+f/8*Math.PI*.8;
+    fl.position.set(s*rAt(.27)*(sp.sx||1)*.6,-.01*L+Math.cos(a)*rAt(.27)*.55,z0-j*.022*L-.01*L);fl.rotation.set(0,0,s*Math.PI/2);organs.add(fl);}}});}
+ else{const lz=.1*L;const ly=.02*L;[-1,1].forEach(s=>{const l=new THREE.Mesh(sph(.5,16,12),lungMat);l.scale.set(rAt(.1)*.55,rAt(.1)*.5*(sp.sy||1),.17*L);l.position.set(s*rAt(.1)*.32,ly,lz);organs.add(l);});
+  const bz=sp.blow,start=V3(0,rAt(bz)*(sp.sy||1)*.95,bz*L);const curve=new THREE.CatmullRomCurve3([start,V3(0,start.y*.5,(bz-.04)*L),V3(0,ly+.03*L,lz+.12*L),V3(0,ly,lz+.05*L)]);
+  organs.add(new THREE.Mesh(new THREE.TubeGeometry(curve,24,.014*L,8,false),tubeMat));}
+ organs.visible=false;
+ // generous invisible tap target
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial({visible:false}));hit.scale.set(L*.35,L*.28,L*.6);hit.userData.idx=idx;pivot.add(hit);
+ // swim path
+ const R=5.6+idx%4*.95+(sp.L>2?1.1:0),H=1.4+((idx*1.7)%3.8),dir=idx%2?1:-1;
+ const a={sp,idx,root,pivot,body,outline,holoMesh,organs,hit,Ux,holo,
+  path:{R,H,w:dir*(.11+.04*((idx*7)%3))/Math.sqrt(sp.L),th:idx/8*Math.PI*2+.4},
+  state:"swim",t:0,nextBreath:sp.organ==="lungs"?8+idx*5:1e9,air:1,y:H,swimAmp:1,recorded:false,hamourHome:null};
+ animals.push(a);
+ const lab=document.createElement("div");lab.className="nm";lab.textContent=sp.name;$("labels").appendChild(lab);a.lab=lab;
+});
+const byId=id=>animals.find(a=>a.sp.id===id);
+
+/* ====================== app state ====================== */
+const KEY="dsh-breath-lab-v1";
+let S={pred:null,rec:{},seen:{},solved:false,quiz:null};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.rec)S=Object.assign(S,v);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+animals.forEach(a=>a.recorded=!!S.rec[a.sp.id]);
+let mode="intro",focus=null,lensOn=false,watching=null;
+
+/* ====================== camera helpers ====================== */
+const fly={on:false};
+function flyTo(pos,tgt,dur,cb){fly.on=true;fly.t=0;fly.d=dur||1.4;fly.p0=camera.position.clone();fly.t0=controls.target.clone();fly.p1=pos.clone();fly.t1=tgt.clone();fly.cb=cb;controls.enabled=false;}
+const HOME_P=V3(0,4.2,13.5),HOME_T=V3(0,2.3,0),PED=V3(0,2.7,0);
+let viewShift={x:0,y:0};
+function layout(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+ let ox=0,oy=0;const p=$("panel");if(p.classList.contains("show")){const r=p.getBoundingClientRect();if(r.width<w*.6)ox=(r.width+20)/2;else oy=-(h-r.top)/2+10;}
+ camera.setViewOffset(w,h,ox,-oy,w,h);camera.updateProjectionMatrix();}
+addEventListener("resize",layout);
+
+/* ====================== picking ====================== */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let downAt=null;
+canvas.addEventListener("pointerdown",e=>{downAt={x:e.clientX,y:e.clientY,t:performance.now()};});
+canvas.addEventListener("pointerup",e=>{if(!downAt)return;const d=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y);if(d>10||performance.now()-downAt.t>600){downAt=null;return;}downAt=null;
+ if(mode!=="lab")return;const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
+ const hits=ray.intersectObjects(animals.map(a=>a.hit),false);if(hits.length)inspect(animals[hits[0].object.userData.idx]);});
+
+/* ====================== inspect flow ====================== */
+function setStep(n){["s1","s2","s3"].forEach((id,i)=>$(id).classList.toggle("lock",i+1>n));}
+function fb(id,cls,html){const e=$(id);e.className="fb show "+cls;e.innerHTML=html;}
+function clearFb(){["f1","f2","f3"].forEach(id=>{$(id).className="fb";$(id).innerHTML="";});}
+let pState={};
+function inspect(a){if(focus)release();focus=a;mode="inspect";a.state="inspect";a.t=0;lensOn=false;setLens(false);watching=null;
+ pState={pred:null,lens:false,watch:false,gTries:0,group:null};
+ $("pName").textContent=a.sp.name;$("pImg").src=thumbs[a.idx]||"";document.querySelectorAll("#panel .pn").forEach(e=>e.textContent=a.sp.name);
+ document.querySelectorAll("#s1 .btn,#s3 .btn").forEach(b=>{b.classList.remove("ok","no");b.disabled=false;});
+ clearFb();setStep(1);$("air").classList.remove("show","low");$("pFact").style.display="none";$("pNext").style.display="none";
+ $("tLens").classList.remove("on");$("tWatch").classList.remove("on");
+ if(S.rec[a.sp.id]){// already recorded: open fully
+  pState.pred=a.sp.organ;pState.lens=true;pState.group=a.sp.group;setStep(3);
+  document.querySelector(`#s1 [data-o="${a.sp.organ}"]`).classList.add("ok");document.querySelector(`#s3 [data-g="${a.sp.group}"]`).classList.add("ok");
+  showFact();}
+ $("panel").classList.add("show");$("coach").classList.remove("show");layout();
+ flyTo(inspectCam(a),PED,1.5,()=>{controls.enabled=true;});
+ if(a.sp.organ==="lungs"){a.air=1;$("air").classList.add("show");}
+ updateHUD();}
+function inspectCam(a){const L=a.sp.L,asp=innerWidth/innerHeight,d=(L*1.25+.9)*Math.max(1,asp<1?.8/asp:1);return V3(d*.3,PED.y+.35+L*.06,d);}
+function release(){const a=focus;if(!a)return;a.state="return";a.t=0;setLens(false);focus=null;}
+function closePanel(){release();mode="lab";$("panel").classList.remove("show");layout();flyTo(HOME_P,HOME_T,1.4,()=>{controls.enabled=true;});
+ if(Object.keys(S.rec).length<8)$("coach").classList.add("show");}
+$("pClose").addEventListener("click",closePanel);
+document.querySelectorAll("#s1 .btn").forEach(b=>b.addEventListener("click",()=>{if(!focus||pState.pred)return;pState.pred=b.dataset.o;
+ document.querySelectorAll("#s1 .btn").forEach(x=>x.disabled=true);b.classList.add("on");b.style.background="#FFF1B8";
+ fb("f1","h","سجّلنا توقّعك ✍️ الآن تحقّق منه بالأدلة: استخدم <b>العدسة</b> لترى داخل جسمه.");setStep(2);}));
+function setLens(on){lensOn=on;animals.forEach(a=>{const show=on&&a===focus;a.holoMesh.visible=show;a.body.visible=!show;a.outline.visible=!show;a.organs.visible=show;});$("tLens").classList.toggle("on",on);}
+$("tLens").addEventListener("click",()=>{if(!focus)return;setLens(!lensOn);if(lensOn&&!pState.lens){pState.lens=true;const a=focus,ok=pState.pred===a.sp.organ;
+  const what=a.sp.organ==="gills"?"<b>خياشيم</b> حمراء خلف رأسه، والماء يدخل من فمه ويمرّ عليها ثم يخرج 💧":"<b>رئتين</b> داخل صدره، وأنبوباً يصل فتحة التنفس بالرئتين 🫁";
+  fb("f2",ok?"g":"h",(ok?"✅ توقّعك صحيح! ":"🤔 انظر جيداً… ")+"ترى "+what+(a.sp.organ==="lungs"?"<br>اضغط <b>راقبه</b> لترى ماذا يفعل عندما ينفد الهواء.":"<br>اضغط <b>راقبه</b> لترى هل يحتاج إلى الصعود."));
+  document.querySelector(`#s1 [data-o="${a.sp.organ}"]`).classList.add("ok");if(!ok)document.querySelector(`#s1 [data-o="${pState.pred}"]`).classList.add("no");
+  setStep(3);}});
+$("tWatch").addEventListener("click",()=>{const a=focus;if(!a||a.state==="rise"||a.state==="breathe")return;$("tWatch").classList.add("on");pState.watch=true;
+ if(a.sp.organ==="lungs"){a.air=Math.min(a.air,.22);$("air").classList.add("low");a.state="rise";a.t=0;fb("f2","h","⏱️ الهواء في رئتيه قليل… راقبه!");
+  flyTo(V3(a.sp.L*1.2+2.2,SURF-1.2,a.sp.L+2.6),V3(0,SURF-.6,0),2.2,()=>{controls.enabled=true;});}
+ else{a.state="stay";a.t=0;fb("f2","g","⏱️ راقب: يبقى "+a.sp.name+" تحت الماء ولا يصعد، لأن خياشيمه تأخذ ما يحتاجه من الماء نفسه 💧");setTimeout(()=>{$("tWatch").classList.remove("on");},2600);}});
+$("tAR").addEventListener("click",()=>openAR(focus));
+$("hAR").addEventListener("click",()=>{if(focus)openAR(focus);else toast("👆 اختر حيواناً أولاً، ثم ضعه على طاولتك");});
+document.querySelectorAll("#s3 .btn").forEach(b=>b.addEventListener("click",()=>{const a=focus;if(!a||pState.group)return;const g=b.dataset.g;
+ if(g===a.sp.group){pState.group=g;b.classList.add("ok");document.querySelectorAll("#s3 .btn").forEach(x=>x.disabled=true);
+  fb("f3","g","✅ صحيح! "+a.sp.name+" من <b>"+GROUP_AR[g]+"</b>، ويتنفس بـ<b>"+ORGAN_AR[a.sp.organ]+"</b>.");record(a);}
+ else{pState.gTries++;b.classList.add("no");b.disabled=true;
+  if(pState.gTries===1)fb("f3","h",GROUP_HINT[a.sp.group]);
+  else{pState.group=a.sp.group;document.querySelector(`#s3 [data-g="${a.sp.group}"]`).classList.add("ok");document.querySelectorAll("#s3 .btn").forEach(x=>x.disabled=true);
+   fb("f3","r","الإجابة: "+a.sp.name+" من <b>"+GROUP_AR[a.sp.group]+"</b>. "+GROUP_HINT[a.sp.group].replace("تلميح: ",""));record(a);}}}));
+function showFact(){$("pFact").style.display="block";$("pFact").innerHTML="📘 "+focus.sp.fact;}
+function record(a){S.rec[a.sp.id]={group:a.sp.group,organ:a.sp.organ};a.recorded=true;save();showFact();updateHUD();
+ const left=animals.filter(x=>!S.rec[x.sp.id]);$("pNext").style.display="block";
+ $("pNext").textContent=left.length?"الحيوان التالي: "+left[0].sp.name+" ←":"🧩 فحصت الثمانية! حلّ اللغز ←";
+ fxAt(a.pivot.getWorldPosition(tmpV).clone().add(V3(0,a.sp.L*.3,0)),"📒 +1");}
+$("pNext").addEventListener("click",()=>{const left=animals.filter(x=>!S.rec[x.sp.id]);if(left.length)inspect(left[0]);else{closePanel();openSolve();}});
+function updateHUD(){const n=Object.keys(S.rec).length;$("hCount").textContent=n;$("hPuz").style.opacity=n>=8?1:.55;}
+
+/* ====================== log, puzzle, quiz ====================== */
+function openLog(){$("logBody").innerHTML=animals.map(a=>{const r=S.rec[a.sp.id];return r?`<tr><td><img src="${thumbs[a.idx]||""}" alt=""> ${a.sp.name}</td><td>${GROUP_AR[r.group]}</td><td>${r.organ==="gills"?"🫧 الخياشيم":"🫁 الرئتان"}</td><td>${r.organ==="lungs"?"نعم ⬆️":"لا"}</td></tr>`
+ :`<tr class="empty"><td><img src="${thumbs[a.idx]||""}" alt="" style="filter:grayscale(1);opacity:.5"> ${a.sp.name}</td><td>؟</td><td>؟</td><td>؟</td></tr>`;}).join("");$("mLog").classList.add("show");}
+$("hLog").addEventListener("click",openLog);$("logClose").addEventListener("click",()=>$("mLog").classList.remove("show"));
+$("logPuz").addEventListener("click",()=>{$("mLog").classList.remove("show");openSolve();});
+$("hPuz").addEventListener("click",openSolve);
+const PRED=["لأن الأطوم يتنفس الهواء، والهامور يتنفس في الماء","لأن الأطوم يحب ضوء الشمس","لأن الهامور يخاف من السطح"];
+let solveTries=0,ruleTries=0;
+function openSolve(){const n=Object.keys(S.rec).length;if(n<8){toast("🔬 افحص الحيوانات الثمانية أولاً ("+n+"/8)، ثم حلّ اللغز");return;}
+ $("yourPred").textContent=S.pred!=null?"توقّعك في البداية: «"+PRED[S.pred]+"»":"";solveTries=ruleTries=0;
+ document.querySelectorAll("#solveOpts .btn,#ruleOpts .btn").forEach(b=>{b.classList.remove("ok","no");b.disabled=false;});
+ $("fs1").className="fb";$("fs2").className="fb";$("solveA").style.display="block";$("solveB").style.display="none";$("toQuiz").style.display="none";$("mSolve").classList.add("show");}
+$("solveClose").addEventListener("click",()=>$("mSolve").classList.remove("show"));
+document.querySelectorAll("#solveOpts .btn").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.s==="ok"){b.classList.add("ok");document.querySelectorAll("#solveOpts .btn").forEach(x=>x.disabled=true);
+  const e=$("fs1");e.className="fb show g";e.innerHTML="✅ أحسنت! حللت اللغز بالأدلة."+(S.pred===0?" وتوقّعك في البداية كان صحيحاً 👏":" وتغيّر رأيك بعد أن رأيت الأدلة، وهذا ما يفعله العلماء 👏");
+  setTimeout(()=>{$("solveB").style.display="block";},700);}
+ else{solveTries++;b.classList.add("no");b.disabled=true;const e=$("fs1");e.className="fb show h";e.innerHTML=solveTries===1?"🤔 ارجع إلى سجلّك: بماذا يتنفس الأطوم؟ وبماذا يتنفس الهامور؟":"الإجابة: الأطوم من الثدييات يتنفس الهواء بالرئتين، فيصعد إلى السطح. والهامور سمكة تتنفس بالخياشيم في الماء.";
+  if(solveTries>=2){const ok=document.querySelector('#solveOpts [data-s="ok"]');ok.classList.add("ok");document.querySelectorAll("#solveOpts .btn").forEach(x=>x.disabled=true);setTimeout(()=>{$("solveB").style.display="block";},900);}}}));
+document.querySelectorAll("#ruleOpts .btn").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.r==="ok"){b.classList.add("ok");document.querySelectorAll("#ruleOpts .btn").forEach(x=>x.disabled=true);
+  const e=$("fs2");e.className="fb show g";e.innerHTML="🏆 هذه هي القاعدة! عضو التنفس يتبع مجموعة الحيوان، لا المكان الذي يعيش فيه فقط.";S.solved=true;save();$("toQuiz").style.display="block";}
+ else{ruleTries++;b.classList.add("no");b.disabled=true;const e=$("fs2");e.className="fb show h";
+  e.innerHTML=b.dataset.r==="no1"?"🤔 لكن الحوت والدلفين والأطوم يعيشون في الماء… فبماذا تتنفس؟":"🤔 لكن القرش كبير جداً… فبماذا يتنفس؟";
+  if(ruleTries>=2){document.querySelector('#ruleOpts [data-r="ok"]').classList.add("ok");document.querySelectorAll("#ruleOpts .btn").forEach(x=>x.disabled=true);S.solved=true;save();$("toQuiz").style.display="block";}}}));
+$("toQuiz").addEventListener("click",()=>{$("mSolve").classList.remove("show");startQuiz();});
+
+// ---- quiz: drag cards into two baskets ----
+let Q={};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(){Q={first:{},tries:{},placed:0,wrongs:[]};$("deck").innerHTML="";document.querySelectorAll(".basket .in").forEach(e=>e.innerHTML="");$("qMsg").textContent="";
+ shuffle(animals.slice()).forEach(a=>{const c=document.createElement("div");c.className="card";c.dataset.id=a.sp.id;c.innerHTML=`<img src="${thumbs[a.idx]||""}" alt="">${a.sp.name}`;$("deck").appendChild(c);dragify(c);});
+ $("quiz").classList.add("show");}
+function dragify(c){let sx,sy,ox,oy,ph=null;
+ c.addEventListener("pointerdown",e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const r=c.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;
+  ph=document.createElement("div");ph.style.cssText=`width:${r.width}px;height:${r.height}px`;c.after(ph);c.classList.add("drag");c.style.left=(e.clientX-ox)+"px";c.style.top=(e.clientY-oy)+"px";});
+ c.addEventListener("pointermove",e=>{if(!c.classList.contains("drag"))return;c.style.left=(e.clientX-ox)+"px";c.style.top=(e.clientY-oy)+"px";
+  document.querySelectorAll(".basket").forEach(b=>{const r=b.getBoundingClientRect();b.classList.toggle("hot",e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom);});});
+ const up=e=>{if(!c.classList.contains("drag"))return;c.classList.remove("drag");c.style.left=c.style.top="";if(ph){ph.remove();ph=null;}
+  let tgt=null;document.querySelectorAll(".basket").forEach(b=>{const r=b.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)tgt=b;b.classList.remove("hot");});
+  if(tgt)drop(c,tgt.id==="gill"?"gills":"lungs");};
+ c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);}
+function drop(c,organ){const a=byId(c.dataset.id);const id=a.sp.id;Q.tries[id]=(Q.tries[id]||0)+1;
+ if(a.sp.organ===organ){if(Q.first[id]===undefined)Q.first[id]=true;c.remove();const cl=c.cloneNode(true);cl.classList.remove("drag");$(organ==="gills"?"gill":"lung").querySelector(".in").appendChild(cl);
+  Q.placed++;$("qMsg").innerHTML="✅ صحيح! "+a.sp.name+" من "+GROUP_AR[a.sp.group]+".";if(Q.placed===8)setTimeout(finishQuiz,700);}
+ else{if(Q.first[id]===undefined){Q.first[id]=false;Q.wrongs.push(id);}c.classList.add("back");setTimeout(()=>c.classList.remove("back"),400);
+  if(Q.tries[id]===1)$("qMsg").innerHTML="🤔 إلى أيّ مجموعة ينتمي <b>"+a.sp.name+"</b>؟ "+GROUP_HINT[a.sp.group];
+  else{$("qMsg").innerHTML="💡 "+a.sp.name+" من <b>"+GROUP_AR[a.sp.group]+"</b>، فهو يتنفس بـ<b>"+ORGAN_AR[a.sp.organ]+"</b>. ضعه في سلّته.";}}}
+function finishQuiz(){const score=animals.filter(a=>Q.first[a.sp.id]).length,pass=score>=7;S.quiz={score,pass,at:Date.now()};save();
+ $("quiz").classList.remove("show");$("rStars").textContent=pass?(score===8?"⭐⭐⭐":"⭐⭐"):"⭐";
+ $("rTitle").textContent=pass?"🎉 نجحت! "+score+" من 8":"صنّفت "+score+" من 8 صحيحة من أول مرة";
+ $("rText").innerHTML=pass?"أتقنت القاعدة: <b>عضو التنفس يتبع مجموعة الحيوان</b>.<br>ارجع إلى الكتاب، وانتقل إلى <b>واجهة الهدف 🐸</b>: ستكتشف أن الضفدع نفسه يغيّر عضو تنفسه أثناء نموه!":
+  "معيار النجاح 7 من 8. افحص بالعدسة الحيوان الذي أخطأت فيه، ثم أعد التقييم.";
+ $("rRetry").innerHTML=pass?"":Q.wrongs.map(id=>`<button class="btn" data-go="${id}">🔍 افحص ${byId(id).sp.name} من جديد</button>`).join("");
+ $("rRetry").querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{$("mResult").classList.remove("show");mode="lab";inspect(byId(b.dataset.go));}));
+ $("mResult").classList.add("show");if(pass)confetti();}
+$("rLab").addEventListener("click",()=>{$("mResult").classList.remove("show");mode="lab";});
+$("rAgain").addEventListener("click",()=>{$("mResult").classList.remove("show");startQuiz();});
+
+/* ====================== effects & toasts ====================== */
+let toastT;function toast(m){const t=$("toast");t.innerHTML=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200);}
+function fxAt(world,text){const v=world.clone().project(camera);if(v.z>1)return;const d=document.createElement("div");d.className="fx";d.textContent=text;
+ d.style.left=((v.x+1)/2*innerWidth)+"px";d.style.top=((1-v.y)/2*innerHeight)+"px";$("labels").appendChild(d);setTimeout(()=>d.remove(),1900);}
+function confetti(){for(let k=0;k<60;k++){const a=animals[k%8];emitBubble((Math.random()-.5)*4,PED.y+Math.random(),(Math.random()-.5)*4,(Math.random()-.5)*2,1+Math.random()*2,(Math.random()-.5)*2,2.5);}}
+
+/* ====================== thumbnails (real renders of each model) ====================== */
+const thumbs=[];
+function makeThumbs(){try{const tr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setSize(200,160);tr.outputEncoding=THREE.sRGBEncoding;
+ const ts=new THREE.Scene();ts.add(new THREE.HemisphereLight(C("#ffffff"),C("#C9B48A"),1));const dl=new THREE.DirectionalLight(C("#ffffff"),.8);dl.position.set(2,3,4);ts.add(dl);
+ const cam=new THREE.PerspectiveCamera(30,200/160,.01,100);
+ animals.forEach(a=>{const g=new THREE.Group();const m=new THREE.Mesh(a.body.geometry,new THREE.MeshToonMaterial({vertexColors:true,gradientMap:GRAD}));g.add(m);
+  const o=new THREE.Mesh(a.body.geometry,ink(.012*Math.sqrt(a.sp.L)));g.add(o);g.rotation.y=-Math.PI/2+.35;ts.add(g);
+  const L=a.sp.L;cam.position.set(0,L*.28,L*1.95);cam.lookAt(0,0,0);tr.render(ts,cam);thumbs[a.idx]=tr.domElement.toDataURL("image/png");ts.remove(g);});
+ tr.forceContextLoss&&tr.forceContextLoss();tr.dispose();}catch(e){console.warn(e);}}
+
+/* ====================== AR (iPad Quick Look) ====================== */
+const canQuickLook=(()=>{try{return document.createElement("a").relList.supports("ar");}catch(e){return false;}})();
+function exportGroup(a){const root=new THREE.Group();const s=1/a.sp.L*.45;  // ~45 cm long on the table
+ a.sp.__parts=a.sp.__parts||buildSpecies(a.sp).parts;
+ const mats={};a.sp.__parts.forEach(p=>{let hex=p.col;let col=p.fn?(()=>{const c=new THREE.Color();p.g.computeBoundingBox();const ctr=p.g.boundingBox.getCenter(new THREE.Vector3());return p.fn(ctr.x,p.g.boundingBox.max.y,ctr.z,a.sp.L);})():C(hex);
+  const key=col.getHexString();mats[key]=mats[key]||new THREE.MeshStandardMaterial({color:col,roughness:.55});const m=new THREE.Mesh(p.g.index?p.g.toNonIndexed():p.g,mats[key]);root.add(m);});
+ root.scale.setScalar(s);const box=new THREE.Box3().setFromObject(root);root.position.y=-box.min.y;const wrap=new THREE.Group();wrap.add(root);wrap.updateMatrixWorld(true);return wrap;}
+async function openAR(a){if(!a){toast("👆 اختر حيواناً أولاً");return;}
+ if(!canQuickLook){toast("📱 افتح الصفحة من Safari على الآيباد لتضع "+a.sp.name+" على طاولتك");return;}
+ try{toast("⏳ نجهّز "+a.sp.name+"…");const data=await new THREE.USDZExporter().parse(exportGroup(a));const url=URL.createObjectURL(new Blob([data],{type:"model/vnd.usdz+zip"}));
+  const l=document.createElement("a");l.rel="ar";l.href=url;l.appendChild(document.createElement("img"));document.body.appendChild(l);l.click();l.remove();}catch(e){console.error(e);toast("تعذّر فتح الواقع المعزز");}}
+window.__usdz=async i=>(await new THREE.USDZExporter().parse(exportGroup(animals[i]))).length;
+
+/* ====================== intro (plays itself) ====================== */
+const intro={t:0,dur:11};
+function startIntro(){mode="intro";$("intro").classList.add("show");$("hud").style.display="none";$("title").style.display="none";$("iT").style.opacity=1;$("iQ").style.opacity=0;
+ const dg=byId("dugong"),hm=byId("hamour");dg.state="script";hm.state="script";intro.t=0;controls.enabled=false;}
+function endIntro(){if(mode!=="intro")return;mode="predict";$("intro").classList.remove("show");$("hud").style.display="flex";$("title").style.display="block";
+ byId("dugong").state="swim";byId("hamour").state="swim";camera.position.copy(HOME_P);controls.target.copy(HOME_T);controls.enabled=true;
+ if(S.pred==null)$("mPredict").classList.add("show");else beginLab();}
+$("skip").addEventListener("click",endIntro);
+document.querySelectorAll("#predOpts .btn").forEach(b=>b.addEventListener("click",()=>{S.pred=+b.dataset.p;save();$("mPredict").classList.remove("show");beginLab();}));
+function beginLab(){mode="lab";if(Object.keys(S.rec).length<8)$("coach").classList.add("show");updateHUD();}
+const camPath=[ // [time, camPos, lookAt]
+ [0,V3(-9,11.6,16),V3(2,9.2,0)],[3.2,V3(-5,10.4,11),V3(1.5,9,0)],[4.6,V3(-4.5,7.6,12),V3(-1,4,0)],[7.2,V3(-3.5,3.4,8.5),V3(-2.6,1.6,-1.2)],[11,HOME_P,HOME_T]];
+function introUpdate(dt){intro.t+=dt;const t=intro.t;let i=0;while(i<camPath.length-2&&t>camPath[i+1][0])i++;
+ const [t0,p0,l0]=camPath[i],[t1,p1,l1]=camPath[i+1];const k=ease(clamp((t-t0)/(t1-t0),0,1));camera.position.lerpVectors(p0,p1,k);controls.target.lerpVectors(l0,l1,k);camera.lookAt(controls.target);
+ // dugong surfaces to breathe, then dives; hamour stays by the rock
+ const dg=byId("dugong"),hm=byId("hamour");
+ const up=t<4.2?1:1-sm(4.2,8,t);dg.root.position.set(lerp(-1,2.5,sm(4,9,t)),lerp(4,SURF-.22,up),lerp(0,-1,sm(4,9,t)));dg.pivot.rotation.set(lerp(-.05,.35,sm(4.4,6,t)),Math.PI/2,0);
+ if(t>1.3&&!intro.puff){intro.puff=1;const v=new THREE.Vector3(0,.25,dg.sp.L*.5).applyMatrix4(dg.pivot.matrixWorld);spout(v.x,SURF,v.z,false);}
+ hm.root.position.set(-2.6+Math.sin(t*.8)*.15,1.4,-1.2);hm.pivot.rotation.set(0,-Math.PI/2+.4+Math.sin(t)*.1,0);
+ if(t>3.9&&t<4.4&&!intro.splash){intro.splash=1;const f=$("fade");f.style.opacity=.6;setTimeout(()=>f.style.opacity=0,220);for(let k=0;k<70;k++)emitBubble(camera.position.x+(Math.random()-.5)*2,camera.position.y-1.5-Math.random(),camera.position.z-2-Math.random()*2,(Math.random()-.5),1.5+Math.random()*2,(Math.random()-.5),1.6);}
+ $("iT").style.opacity=t<3.4?1:0;$("iQ").style.opacity=t>5.2&&t<10.6?1:0;
+ if(t>=intro.dur)endIntro();}
+
+/* ====================== per-frame animal motion ====================== */
+const up=V3(0,1,0),q=new THREE.Quaternion(),m4=new THREE.Matrix4();
+function faceDir(a,dir,dt,k){const look=a.root.position.clone().add(dir);m4.lookAt(look,a.root.position,up);q.setFromRotationMatrix(m4);a.pivot.quaternion.slerp(q,Math.min(1,dt*(k||3)));}
+function animalUpdate(a,dt,time){const p=a.path,sp=a.sp;a.t+=dt;
+ let swimK=1;
+ if(a.state==="swim"||a.state==="return"||a.state==="surf"||a.state==="breathAmb"||a.state==="diveAmb"){
+  p.th+=p.w*dt;const target=V3(Math.cos(p.th)*p.R,p.H+Math.sin(p.th*2+a.idx)*.35,Math.sin(p.th)*p.R);
+  if(a.state==="swim"&&mode!=="intro"&&time>a.nextBreath&&a!==focus){a.state="surf";a.t=0;}
+  if(a.state==="surf"){target.y=SURF-(sp.id==="whale"?.35:.25);if(a.root.position.y>SURF-.7){a.state="breathAmb";a.t=0;
+    const v=new THREE.Vector3(0,.3,sp.blow*sp.L).applyMatrix4(a.pivot.matrixWorld);spout(v.x,SURF,v.z,sp.id==="whale");if(mode==="lab")fxAt(V3(v.x,SURF-.3,v.z),"💨 يتنفس الهواء!");}}
+  if(a.state==="breathAmb"){target.y=SURF-.3;if(a.t>1.6){a.state="diveAmb";a.t=0;a.nextBreath=time+22+Math.random()*14;}}
+  if(a.state==="diveAmb"&&a.t>3)a.state="swim";
+  const k=a.state==="return"?Math.min(1,dt*1.2):Math.min(1,dt*.9);
+  const prev=a.root.position.clone();a.root.position.lerp(target,k);if(a.state==="return"&&a.root.position.distanceTo(target)<.3)a.state="swim";
+  const vel=a.root.position.clone().sub(prev);if(vel.lengthSq()>1e-8){vel.y*=.6;faceDir(a,vel.normalize(),dt,2.5);}}
+ else if(a.state==="inspect"||a.state==="stay"){const g=V3(0,PED.y,0);a.root.position.lerp(g,Math.min(1,dt*2.6));
+  // slow turntable; stops while the user drags
+  if(!dragging)a.turn=(a.turn||0)+dt*.25;const dir=V3(Math.cos(a.turn||0),0,Math.sin(a.turn||0));faceDir(a,dir,dt,1.5);swimK=.45;
+  if(sp.organ==="lungs"&&a.state==="inspect"&&focus===a){a.air=Math.max(.08,a.air-dt*.045);}
+  if(sp.organ==="gills"&&lensOn&&focus===a)waterFlow(a,dt,a.state==="stay"?2.2:1);}
+ else if(a.state==="rise"){const g=V3(0,SURF-.3,0);a.root.position.lerp(g,Math.min(1,dt*.9));faceDir(a,V3(1,1.2,0).normalize(),dt,2);swimK=1.3;
+  if(a.root.position.y>SURF-.75){a.state="breathe";a.t=0;const v=new THREE.Vector3(0,.3,sp.blow*sp.L).applyMatrix4(a.pivot.matrixWorld);spout(v.x,SURF,v.z,sp.id==="whale");fxAt(V3(v.x,SURF-.4,v.z),"💨 نَفَس!");}}
+ else if(a.state==="breathe"){a.air=Math.min(1,a.air+dt*.9);faceDir(a,V3(1,.15,0).normalize(),dt,2);if(lensOn)airFlow(a,dt);
+  if(a.t>2){a.state="inspect";a.t=0;$("air").classList.remove("low");$("tWatch").classList.remove("on");
+   fb("f2","g","🫁 امتلأت رئتاه بالهواء! لهذا يصعد "+focus.sp.name+" إلى السطح: يتنفس الهواء بالرئتين، ولا يستطيع أن يتنفس في الماء.");
+   flyTo(inspectCam(a),PED,1.8,()=>{controls.enabled=true;});}}
+ else if(a.state==="script"){swimK=1;}
+ a.Ux.uSwim.value+=dt*swimK;
+ // UI air meter
+ if(focus===a&&sp.organ==="lungs"){$("airBar").style.width=(a.air*100).toFixed(0)+"%";$("airTxt").textContent=a.air<.25?"يحتاج إلى هواء! ⬆️":a.air>.95?"ممتلئة 😊":"";$("air").classList.toggle("low",a.air<.25);}}
+// water through the mouth, over the gills, out of the sides
+let flowAcc=0;function waterFlow(a,dt,rate){flowAcc+=dt*14*rate;while(flowAcc>1){flowAcc--;const L=a.sp.L,s=Math.random()<.5?-1:1;
+ const st=new THREE.Vector3((Math.random()-.5)*.02*L,-.01*L,.52*L).applyMatrix4(a.pivot.matrixWorld);const end=new THREE.Vector3(s*.35*L,-.02*L,.18*L).applyMatrix4(a.pivot.matrixWorld);
+ const v=end.sub(st).multiplyScalar(1.3);emitBubble(st.x,st.y,st.z,v.x,v.y,v.z,.8);}}
+function airFlow(a,dt){flowAcc+=dt*10;while(flowAcc>1){flowAcc--;const L=a.sp.L;const st=new THREE.Vector3(0,.2*L,a.sp.blow*L).applyMatrix4(a.pivot.matrixWorld);const end=new THREE.Vector3(0,.02*L,.1*L).applyMatrix4(a.pivot.matrixWorld);
+ const v=end.sub(st).multiplyScalar(1.4);emitBubble(st.x,st.y,st.z,v.x,v.y,v.z,.7);}}
+
+/* ====================== loop ====================== */
+let dragging=false;controls.addEventListener("start",()=>dragging=true);controls.addEventListener("end",()=>dragging=false);
+let last=performance.now(),running=true,fpsAcc=0,fpsN=0,fpsT=0;
+document.addEventListener("visibilitychange",()=>{running=!document.hidden;if(running){last=performance.now();requestAnimationFrame(loop);}});
+function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;const time=now/1000;U.uTime.value=time;
+ if(mode==="intro")introUpdate(dt);
+ if(fly.on){fly.t+=dt;const k=ease(clamp(fly.t/fly.d,0,1));camera.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);camera.lookAt(controls.target);if(k>=1){fly.on=false;fly.cb&&fly.cb();}}
+ else if(mode!=="intro")controls.update();
+ // above / below water
+ const above=camera.position.y>SURF;scene.fog.color.copy(above?C("#CFEAF2"):C("#1D7EA0"));scene.fog.density=above?.006:.052;scene.background=above?null:C("#1D7EA0");sky.visible=above;
+ U.uFogCol.value.set(above?"#CFEAF2":"#1D7EA0");U.uFogDen.value=above?.006:.052;
+ animals.forEach(a=>animalUpdate(a,dt,time));
+ beamMat.uniforms.uBeam.value=lerp(beamMat.uniforms.uBeam.value,focus?1:0,Math.min(1,dt*3));sign.m.visible=!focus;
+ ringMat.color.setHSL(.52,.9,.62+.08*Math.sin(time*2));
+ holoUpdate();
+ // bubbles
+ for(let i=0;i<BUB_N;i++){if(bubLife[i]>0){bubLife[i]-=dt;bubVel[i*3+1]+=dt*.8;bubPos[i*3]+=bubVel[i*3]*dt;bubPos[i*3+1]+=bubVel[i*3+1]*dt;bubPos[i*3+2]+=bubVel[i*3+2]*dt;bubVel[i*3]*=.97;bubVel[i*3+2]*=.97;
+  if(bubLife[i]<=0||bubPos[i*3+1]>SURF-.05)bubPos[i*3+1]=-99;}}
+ if(Math.random()<dt*6){const a=Math.random()*Math.PI*2,r=4.5+Math.random()*9;emitBubble(Math.cos(a)*r,.2,Math.sin(a)*r,0,.4,0,9);}
+ bubGeo.attributes.position.needsUpdate=true;
+ for(let i=0;i<SPR_N;i++){if(sprLife[i]>0){sprLife[i]-=dt;sprVel[i*3+1]-=dt*6;sprPos[i*3]+=sprVel[i*3]*dt;sprPos[i*3+1]+=sprVel[i*3+1]*dt;sprPos[i*3+2]+=sprVel[i*3+2]*dt;if(sprLife[i]<=0||sprPos[i*3+1]<SURF)sprPos[i*3+1]=-99;}}
+ sprGeo.attributes.position.needsUpdate=true;
+ plank.rotation.y=time*.01;plank.position.y=Math.sin(time*.3)*.2;
+ shafts.forEach(s=>{s.rotation.z=.18+Math.sin(time*.25+s.userData.ph)*.05;});
+ dhow.position.y=SURF+Math.sin(time*.9)*.06;dhow.rotation.z=Math.sin(time*.7)*.03;
+ placeLabels();
+ renderer.render(scene,camera);
+ // adaptive quality
+ fpsAcc+=dt;fpsN++;if(fpsAcc>2){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;if(fps<40&&DPR>1){DPR=Math.max(1,DPR-.25);renderer.setPixelRatio(DPR);layout();}}
+ requestAnimationFrame(loop);}
+function holoUpdate(){animals.forEach(a=>{const on=a.holoMesh.visible;a.holo.uniforms.uHolo.value=lerp(a.holo.uniforms.uHolo.value,on?1:0,.15);});
+ const o=lensOn?1:0;gillMat.opacity=lerp(gillMat.opacity,o*.95,.15);lungMat.opacity=lerp(lungMat.opacity,o*.9,.15);tubeMat.opacity=lerp(tubeMat.opacity,o*.85,.15);
+ if(focus&&focus.sp.organ==="lungs"){const br=1+.06*Math.sin(performance.now()/400);focus.organs.children.forEach(c=>{if(c.geometry.type==="SphereGeometry"){c.scale.x=c.userData.sx||(c.userData.sx=c.scale.x);c.scale.x=c.userData.sx*lerp(.8,1.1,focus.air)*br;}});}}
+function placeLabels(){const w=innerWidth,h=innerHeight;animals.forEach(a=>{const show=(mode==="lab")&&a.state!=="inspect";
+ a.root.getWorldPosition(tmpV);tmpV.y+=a.sp.L*.22;tmpV.project(camera);const vis=show&&tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1;
+ a.lab.style.opacity=vis?1:0;if(vis){a.lab.style.left=((tmpV.x+1)/2*w)+"px";a.lab.style.top=((1-tmpV.y)/2*h)+"px";}a.lab.classList.toggle("done",!!S.rec[a.sp.id]);});}
+
+/* ====================== start ====================== */
+animals.forEach(a=>{const p=a.path;a.root.position.set(Math.cos(p.th)*p.R,p.H,Math.sin(p.th)*p.R);});
+layout();makeThumbs();updateHUD();
+const params=new URLSearchParams(location.search);
+if(params.has("lab")){S.pred=S.pred??0;mode="lab";camera.position.copy(HOME_P);controls.target.copy(HOME_T);$("hud").style.display="flex";beginLab();}
+else startIntro();
+requestAnimationFrame(loop);
+// test hooks
+window.__lab={inspect:i=>inspect(animals[i]),lens:()=>$("tLens").click(),watch:()=>$("tWatch").click(),pred:o=>document.querySelector(`#s1 [data-o="${o}"]`).click(),
+ quiz:()=>startQuiz(),setT:t=>{intro.t=t;},mode:()=>mode};
+</script>
+</body>
+</html>
