@@ -27,6 +27,7 @@ h1{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(34px,6
 .paths{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;
  border:3px dashed var(--ink);border-radius:20px;padding:14px;background:rgba(255,255,255,.6)}
 .paths>b{grid-column:1/-1;font-size:17px}
+.paths .col{display:flex;flex-direction:column;gap:14px}
 footer{margin-top:28px;text-align:center;font-size:14px;line-height:1.8}
 </style>
 </head>
@@ -44,17 +45,17 @@ footer{margin-top:28px;text-align:center;font-size:14px;line-height:1.8}
   <p>20 سؤالاً من 100 درجة. في النهاية يخبرك بمسارك ويفتحه لك.</p><span class="go">ابدأ الاختبار ←</span></a>
 
  <div class="paths">
-  <b>2 · مسارك (يحدده الاختبار)</b>
-  <a class="card" style="--c:var(--low)" href="golden-eggs/">
-   <h2>🦜 واحة البيضات الذهبية</h2><p>المسار المنخفض (أقل من 25): لعبة ثلاثية الأبعاد مع الهدهد.</p><span class="go">ادخل ←</span></a>
-  <a class="card" style="--c:var(--mid)" href="reserve-360/">
-   <h2>🦅 محمية الحياة 360°</h2><p>المسار المتوسط (25 إلى 75): جولة 360° مع الصقر.</p><span class="go">ادخل ←</span></a>
-  <a class="card" style="--c:var(--high)" href="breath-lab/">
-   <h2>🔬 مختبر الأنفاس</h2><p>المسار المرتفع (أكثر من 75): مختبر تحت الماء مع الواقع المعزز.</p><span class="go">ادخل ←</span></a>
-  <a class="card" style="--c:var(--high)" href="high-assessment/">
-   <h2>🫧 تحدّي الأنفاس</h2><p>التقييم المستقل للمسار المرتفع: عشرة أسئلة، معيار النجاح 8 من 10.</p><span class="go">ابدأ التقييم ←</span></a>
-  <a class="card" style="--c:var(--high)" href="https://asblr.com/nYMJthH">
-   <h2>🧊 واجهة Assemblr</h2><p>واجهة المسار المرتفع: مشاهد ثلاثية الأبعاد للإثراء والنشاط والتقنية والتقييم.</p><span class="go">افتح ←</span></a>
+  <b>2 · مسارك (يحدده الاختبار): النشاط ثم التقييم المستقل</b>
+  <div class="col"><a class="card" style="--c:var(--low)" href="golden-eggs/">
+   <h2>🦜 واحة البيضات الذهبية</h2><p>المسار المنخفض (أقل من 25): لعبة ثلاثية الأبعاد مع الهدهد.</p><span class="go">ادخل ←</span></a><a class="card" style="--c:var(--low)" href="low-assessment/">
+   <h2>🥚 تحدّي البيضات السبع</h2><p>التقييم المستقل للمسار المنخفض: سبعة أسئلة، معيار النجاح 6 من 7.</p><span class="go">ابدأ التقييم ←</span></a></div>
+  <div class="col"><a class="card" style="--c:var(--mid)" href="reserve-360/">
+   <h2>🦅 محمية الحياة 360°</h2><p>المسار المتوسط (25 إلى 75): جولة 360° مع الصقر.</p><span class="go">ادخل ←</span></a><a class="card" style="--c:var(--mid)" href="mid-assessment/">
+   <h2>🦅 مهمة الحارس الجديدة</h2><p>التقييم المستقل للمسار المتوسط: سبعة أسئلة تطبيق، معيار النجاح 6 من 7.</p><span class="go">ابدأ التقييم ←</span></a></div>
+  <div class="col"><a class="card" style="--c:var(--high)" href="breath-lab/">
+   <h2>🔬 مختبر الأنفاس</h2><p>المسار المرتفع (أكثر من 75): مختبر تحت الماء مع الواقع المعزز.</p><span class="go">ادخل ←</span></a><a class="card" style="--c:var(--high)" href="high-assessment/">
+   <h2>🫧 تحدّي الأنفاس</h2><p>التقييم المستقل للمسار المرتفع: عشرة أسئلة، معيار النجاح 8 من 10.</p><span class="go">ابدأ التقييم ←</span></a><a class="card" style="--c:var(--high)" href="https://asblr.com/nYMJthH">
+   <h2>🧊 واجهة Assemblr</h2><p>واجهة المسار المرتفع: مشاهد ثلاثية الأبعاد للإثراء والنشاط والتقنية والتقييم.</p><span class="go">افتح ←</span></a></div>
  </div>
 
  <a class="card" style="--c:var(--goal)" href="frog-transform/">
